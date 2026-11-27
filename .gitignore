@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.env
+.vercel
+.vercel_python_packages/
+data/apps.json
+data/audit.json
+graphify-out/
+*.log

@@ -1,0 +1,214 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createAppServer } = require('../server');
+const { isProbeAllowed, classifyHttpStatus } = require('../lib/health');
+
+async function startTestServer(extraOpts = {}) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'danmin-apps-test-'));
+  const { server, store, healthMonitor } = createAppServer({
+    dataDir: tmpDir,
+    adminPin: 'testpin123',
+    healthTtlMs: 60_000,
+    ...extraOpts,
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const close = async () => {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  };
+  return { baseUrl, store, healthMonitor, close };
+}
+
+test('healthz, version, PWA manifest/sw headers and OWASP security headers', async () => {
+  const ctx = await startTestServer();
+  try {
+    const hz = await fetch(`${ctx.baseUrl}/api/healthz`);
+    assert.equal(hz.status, 200);
+    assert.equal(hz.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(hz.headers.get('x-frame-options'), 'DENY');
+    assert.match(hz.headers.get('content-security-policy') || '', /script-src 'self'/);
+    const hzJson = await hz.json();
+    assert.equal(hzJson.status, 'ok');
+    assert.match(hzJson.kst, /KST$/);
+    assert.ok(hzJson.customCount >= 15);
+    assert.ok(hzJson.infraCount >= 18);
+
+    const ver = await fetch(`${ctx.baseUrl}/api/version`);
+    assert.equal(ver.status, 200);
+    assert.match(ver.headers.get('cache-control') || '', /no-store/);
+    const verJson = await ver.json();
+    assert.equal(verJson.version, '1.0.0');
+    assert.ok(Array.isArray(verJson.features) && verJson.features.length >= 3);
+
+    for (const method of ['GET', 'HEAD']) {
+      const m = await fetch(`${ctx.baseUrl}/manifest.json`, { method });
+      assert.equal(m.status, 200);
+      assert.match(m.headers.get('cache-control') || '', /no-store/);
+
+      const s = await fetch(`${ctx.baseUrl}/sw.js`, { method });
+      assert.equal(s.status, 200);
+      assert.match(s.headers.get('cache-control') || '', /no-store/);
+      assert.equal(s.headers.get('service-worker-allowed'), '/');
+    }
+
+    const icon = await fetch(`${ctx.baseUrl}/static/icons/icon-192.png`);
+    assert.equal(icon.status, 200);
+    assert.equal(icon.headers.get('content-type'), 'image/png');
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('apps catalog includes both DS1019+ and DS920+ custom and infra apps', async () => {
+  const ctx = await startTestServer();
+  try {
+    const res = await fetch(`${ctx.baseUrl}/api/apps`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(data.summary.ds1019 >= 15);
+    assert.ok(data.summary.ds920 >= 15);
+    assert.ok(data.summary.vercel >= 2);
+    const ids = new Set(data.apps.map((a) => a.id));
+    for (const reqId of [
+      'spec-smart-viewer',
+      'drawing-smart-viewer',
+      'weekreport',
+      'family-care',
+      'haru',
+      'haruelec',
+      'field-eng-toolkit',
+      'law-finder',
+      'danmin-apps',
+    ]) {
+      assert.ok(ids.has(reqId), `Missing expected app ${reqId}`);
+    }
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('SSRF allowlist and HTTP status classification', () => {
+  assert.equal(isProbeAllowed('https://spec.danminlove.com/api/healthz'), true);
+  assert.equal(isProbeAllowed('https://spec-nrdk2.vercel.app/'), true);
+  assert.equal(isProbeAllowed('http://192.168.0.44:8089/api/version'), true);
+  assert.equal(isProbeAllowed('http://192.168.0.96:3096/api/healthz'), true);
+  assert.equal(isProbeAllowed('http://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isProbeAllowed('https://evil.example.com/'), false);
+  assert.equal(isProbeAllowed('http://127.0.0.1:9000/'), false);
+  assert.equal(isProbeAllowed('file:///etc/passwd'), false);
+
+  assert.equal(classifyHttpStatus(200), 'online');
+  assert.equal(classifyHttpStatus(302), 'online');
+  assert.equal(classifyHttpStatus(401), 'online');
+  assert.equal(classifyHttpStatus(404), 'degraded');
+  assert.equal(classifyHttpStatus(502), 'offline');
+});
+
+test('live status probe uses mocked fetch, caches results, and handles self app', async () => {
+  let probeCalls = 0;
+  const mockFetch = async (url) => {
+    probeCalls++;
+    if (String(url).includes(':8501')) {
+      return { status: 502, body: { cancel: async () => {} } };
+    }
+    return { status: 200, body: { cancel: async () => {} } };
+  };
+
+  const ctx = await startTestServer({ fetchImpl: mockFetch });
+  try {
+    const r1 = await fetch(`${ctx.baseUrl}/api/status`);
+    assert.equal(r1.status, 200);
+    const d1 = await r1.json();
+    assert.equal(d1.statuses['danmin-apps'].via, 'self');
+    assert.equal(d1.statuses['danmin-apps'].status, 'online');
+    assert.equal(d1.statuses['spec-smart-viewer'].status, 'online');
+    assert.equal(d1.statuses['pid-analyzer'].status, 'offline');
+
+    const callsAfterFirst = probeCalls;
+    const r2 = await fetch(`${ctx.baseUrl}/api/status`);
+    assert.equal(r2.status, 200);
+    assert.equal(probeCalls, callsAfterFirst, 'Cached response should not re-probe');
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('admin CRUD requires valid PIN, validates URLs, persists and writes audit logs', async () => {
+  const ctx = await startTestServer();
+  try {
+    // 1) Unauthorized create
+    const unauth = await fetch(`${ctx.baseUrl}/api/apps`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Test App', url: 'https://test.danminlove.com' }),
+    });
+    assert.equal(unauth.status, 401);
+
+    // 2) Invalid URL
+    const badUrl = await fetch(`${ctx.baseUrl}/api/apps`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': 'testpin123' },
+      body: JSON.stringify({ name: 'Bad', url: 'javascript:alert(1)' }),
+    });
+    assert.equal(badUrl.status, 400);
+
+    // 3) Create valid app
+    const createdRes = await fetch(`${ctx.baseUrl}/api/apps`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': 'testpin123' },
+      body: JSON.stringify({
+        id: 'new-test-app',
+        name: '신규 테스트 앱',
+        nas: 'DS920+',
+        group: 'custom',
+        url: 'https://newtest.danminlove.com',
+        vercelUrl: 'https://newtest-nrdk2.vercel.app',
+        internalHost: '192.168.0.96',
+        internalPort: 3099,
+      }),
+    });
+    assert.equal(createdRes.status, 201);
+    const { app } = await createdRes.json();
+    assert.equal(app.id, 'new-test-app');
+
+    // 4) Update
+    const updRes = await fetch(`${ctx.baseUrl}/api/apps/new-test-app`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': 'testpin123' },
+      body: JSON.stringify({ name: '수정된 테스트 앱', url: 'https://newtest2.danminlove.com' }),
+    });
+    assert.equal(updRes.status, 200);
+    const updJson = await updRes.json();
+    assert.equal(updJson.app.name, '수정된 테스트 앱');
+
+    // 5) Delete
+    const delRes = await fetch(`${ctx.baseUrl}/api/apps/new-test-app`, {
+      method: 'DELETE',
+      headers: { 'X-Admin-Pin': 'testpin123' },
+    });
+    assert.equal(delRes.status, 200);
+
+    // 6) Audit logs
+    const auditRes = await fetch(`${ctx.baseUrl}/api/admin/audit`, {
+      headers: { 'X-Admin-Pin': 'testpin123' },
+    });
+    assert.equal(auditRes.status, 200);
+    const auditJson = await auditRes.json();
+    assert.ok(auditJson.logs.some((l) => l.action === 'APP_CREATED'));
+    assert.ok(auditJson.logs.some((l) => l.action === 'APP_DELETED'));
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('frontend HTML/JS has zero inline event handlers for strict CSP compliance', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'static', 'app.js'), 'utf8');
+  assert.equal(/\bon(click|change|input|submit|keydown|load)\s*=/i.test(html), false);
+  assert.equal(/\bon(click|change|input|submit|keydown|load)\s*=/i.test(js), false);
+});

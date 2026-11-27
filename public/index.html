@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="app-version" content="1.0.0">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>단민 앱 포털 · DS1019+ & DS920+ 통합 런처</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/style.css?v=1.0.0">
+</head>
+<body>
+  <!-- 상단 통합 헤더 및 제어 바 (접기/펼치기 지원) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <!-- 1행: 브랜드 + 접힘 상태 요약바 + 핵심 제어 버튼 -->
+      <div class="topbar-row topbar-brand-row">
+        <div class="brand-group">
+          <img src="/static/icons/icon-192.png" alt="" class="brand-logo" width="32" height="32">
+          <div class="brand-titles">
+            <h1 class="brand-title">단민 앱 포털</h1>
+            <span class="brand-sub" id="metaBadge">DS1019+ · DS920+ 연결 확인 중…</span>
+          </div>
+        </div>
+
+        <!-- 상단바 접힘 시 노출되는 40px 미니멀 1행 요약바 -->
+        <div class="collapsed-summary hidden" id="collapsedSummary">
+          <span class="query-summary-chip" id="collapsedQueryBadge">직접 개발 앱</span>
+          <button type="button" class="btn-chip" id="btnQuickExpand" title="검색 및 필터 열기 (Alt+H)">🔍 메뉴 펼치기</button>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-icon-text" id="btnRefreshStatus" title="실시간 서버 상태 재측정 (R)">
+            <span aria-hidden="true">↻</span><span class="hide-xs">상태 갱신</span>
+          </button>
+          <div class="segmented" role="group" aria-label="보기 방식">
+            <button type="button" class="seg-btn active" id="btnViewCard" data-view="card" title="카드 그리드 뷰 (V)">▤ 카드</button>
+            <button type="button" class="seg-btn" id="btnViewTable" data-view="table" title="한눈에 주소 표 뷰 (V)">☰ 주소표</button>
+          </div>
+          <button type="button" class="btn-icon-text" id="btnTheme" title="다크/라이트 테마 전환">🌗</button>
+          <button type="button" class="btn-icon-text" id="btnAddApp" title="새 앱 주소 등록 (관리자)">＋ 앱 추가</button>
+          <button type="button" class="btn-icon-text" id="btnInstallHeader" title="홈 화면에 앱 설치">📥</button>
+          <button type="button" class="btn-icon-text" id="btnNotify" title="상태 알림 켜기">🔔</button>
+          <button type="button" class="btn-icon-text" id="btnToggleTopbar" title="상단 메뉴 접기/펼치기 (Alt+H)">▲ 접기</button>
+          <button type="button" class="btn-icon-text btn-accent-outline" id="btnFullscreen" title="몰입형 전체창 (Alt+F)">⛶ 전체창</button>
+        </div>
+      </div>
+
+      <!-- 접이식 본문 영역 (검색 + 탭 + 통계 + 모바일 상세 필터 아코디언) -->
+      <div class="topbar-collapsible-body" id="topbarCollapsibleBody">
+        <!-- 모바일 PWA 설치 유도 배너 -->
+        <div class="pwa-banner hidden" id="pwaInstallBanner">
+          <div class="pwa-banner-text">
+            <strong>📱 홈 화면에 바로가기 앱 추가하기</strong>
+            <span>설치하면 주소창 없이 한 번의 터치로 모든 시놀로지 앱에 접속합니다.</span>
+          </div>
+          <div class="pwa-banner-actions">
+            <button type="button" class="btn-primary-sm" id="btnPwaInstallNow">📥 설치하기</button>
+            <button type="button" class="btn-ghost-sm" id="btnPwaBannerDismiss" aria-label="배너 닫기">✕</button>
+          </div>
+        </div>
+
+        <!-- 2행: 검색창 + 모바일 상세필터 토글 + NAS별 묶어보기 토글 -->
+        <div class="topbar-row search-row">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="앱 이름, 도메인(spec, haru, law), 포트, 태그 검색… (단축키 /)"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="btn-clear hidden" id="btnClearSearch" aria-label="검색어 지우기">✕</button>
+          </div>
+
+          <button type="button" class="btn-outline mobile-only" id="btnToggleFilters" aria-expanded="false">
+            상세 필터 ▾
+          </button>
+
+          <label class="toggle-pill desktop-only" title="DS1019+ / DS920+ 시놀로지별로 섹션을 구분해 표시">
+            <input type="checkbox" id="chkGroupByNas" checked>
+            <span>NAS별 구분 보기</span>
+          </label>
+        </div>
+
+        <!-- 3행: 탭 & 필터 (모바일에서는 아코디언으로 기본 접힘 & 검색 시 자동 접힘) -->
+        <div class="topbar-collapsible-filters" id="topbarCollapsibleFilters">
+          <div class="tabs-bar" id="mainTabs" role="tablist" aria-label="앱 분류 탭">
+            <button type="button" class="tab-btn active" role="tab" data-tab="custom" aria-selected="true">
+              ✨ 직접 개발 앱 <span class="tab-count" id="cntCustom">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-tab="all" aria-selected="false">
+              🌐 전체 보기 <span class="tab-count" id="cntAll">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-tab="DS920+" aria-selected="false">
+              🟦 DS920+ <span class="tab-count" id="cntDs920">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-tab="DS1019+" aria-selected="false">
+              🟩 DS1019+ <span class="tab-count" id="cntDs1019">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-tab="infra" aria-selected="false">
+              ⚙️ NAS 인프라 <span class="tab-count" id="cntInfra">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-tab="favorites" aria-selected="false">
+              ★ 즐겨찾기 <span class="tab-count" id="cntFav">0</span>
+            </button>
+          </div>
+
+          <div class="subfilters-bar">
+            <div class="chip-scroll" id="categoryChips" aria-label="카테고리 필터"></div>
+            <div class="quick-toggles">
+              <button type="button" class="chip-btn" id="btnFilterOnline" data-active="false">🟢 온라인만</button>
+              <button type="button" class="chip-btn" id="btnFilterVercel" data-active="false">🏢 Vercel 사내망</button>
+              <label class="toggle-pill mobile-only">
+                <input type="checkbox" id="chkGroupByNasMobile" checked>
+                <span>NAS별 구분</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4행: 실시간 상태 요약 스트립 -->
+        <div class="status-strip" id="statusStrip">
+          <div class="stat-pill"><span class="dot dot-online"></span> 온라인 <strong id="statOnline">-</strong></div>
+          <div class="stat-pill"><span class="dot dot-daemon"></span> 데몬 <strong id="statDaemon">-</strong></div>
+          <div class="stat-pill"><span class="dot dot-offline"></span> 대기/중지 <strong id="statOffline">-</strong></div>
+          <div class="stat-pill stat-right">
+            <span id="statCheckedAt">실시간 상태 확인 중…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 앱 디렉터리 스테이지 -->
+  <main class="main-stage" id="mainStage">
+    <div id="appsContainer" class="apps-container" aria-live="polite">
+      <div class="loading-skeleton">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">🔎</div>
+      <p class="empty-title">조건에 맞는 앱이 없습니다</p>
+      <p class="empty-sub">검색어나 필터를 초기화해 전체 시놀로지 앱을 확인해 보세요.</p>
+      <button type="button" class="btn-primary-sm" id="btnResetFilters">필터 초기화</button>
+    </div>
+
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>단민 앱 포털 <strong id="footerVersion">v1.0.0</strong></span>
+        <span class="sep">·</span>
+        <span>DS1019+ (192.168.0.44) &amp; DS920+ (192.168.0.96)</span>
+      </div>
+      <div class="footer-right">
+        <button type="button" class="btn-link" id="btnOpenShortcuts">⌨️ 단축키</button>
+        <span class="sep">·</span>
+        <button type="button" class="btn-link" id="btnOpenWhatsNew">✨ 업데이트 소식</button>
+        <span class="sep">·</span>
+        <button type="button" class="btn-link" id="btnOpenPwaGuide">📱 앱 설치 가이드</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Zen 몰입형 전체화면 플로팅 복귀 버튼 -->
+  <button type="button" class="btn-floating-exit-fullscreen hidden" id="btnExitFullscreen">
+    ⤢ 전체창 닫기 (ESC)
+  </button>
+
+  <!-- 토스트 알림 -->
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+  <!-- 1) 앱 상세 정보 모달 / 모바일 슬라이드업 바텀시트 -->
+  <dialog class="app-dialog" id="modalDetail" aria-labelledby="detailTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon" id="detailIcon">🌐</span>
+          <div>
+            <h2 id="detailTitle">앱 상세</h2>
+            <p class="modal-sub" id="detailSubtitle"></p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="modalDetail" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-actions" id="detailActions"></div>
+    </div>
+  </dialog>
+
+  <!-- 2) 앱 추가 / 수정 모달 (관리자 PIN 보호) -->
+  <dialog class="app-dialog" id="modalEditor" aria-labelledby="editorTitle">
+    <form class="modal-sheet" id="formEditor">
+      <div class="modal-header">
+        <h2 id="editorTitle">새 앱 주소 등록</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="modalEditor" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body form-grid">
+        <input type="hidden" id="editId">
+        <label class="field">
+          <span>관리자 PIN <strong class="req">*</strong></span>
+          <input type="password" id="editPin" placeholder="관리자 PIN 입력 (세션 동안 기억)" required autocomplete="current-password">
+        </label>
+        <div class="field-row">
+          <label class="field field-sm">
+            <span>아이콘</span>
+            <input type="text" id="editIcon" value="🚀" maxlength="6">
+          </label>
+          <label class="field field-grow">
+            <span>앱 이름 <strong class="req">*</strong></span>
+            <input type="text" id="editName" placeholder="예: 시방서 스마트 뷰어" required maxlength="80">
+          </label>
+        </div>
+        <label class="field">
+          <span>영문 부제</span>
+          <input type="text" id="editSubtitle" placeholder="예: Spec Smart Viewer" maxlength="80">
+        </label>
+        <label class="field">
+          <span>한 줄 설명</span>
+          <input type="text" id="editDescription" placeholder="앱 핵심 기능 요약" maxlength="240">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>설치 시놀로지 NAS</span>
+            <select id="editNas">
+              <option value="DS1019+">DS1019+ (192.168.0.44)</option>
+              <option value="DS920+">DS920+ (192.168.0.96)</option>
+              <option value="Vercel">Vercel</option>
+              <option value="기타">기타</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>구분</span>
+            <select id="editGroup">
+              <option value="custom">직접 개발 앱</option>
+              <option value="infra">NAS 인프라·도구</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>카테고리</span>
+            <input type="text" id="editCategory" value="엔지니어링" maxlength="40">
+          </label>
+          <label class="field">
+            <span>유형</span>
+            <select id="editKind">
+              <option value="web">웹앱 (Web)</option>
+              <option value="api">API 서버</option>
+              <option value="daemon">백그라운드 데몬</option>
+              <option value="ondemand">On-Demand</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>공식 도메인 주소 (HTTPS) <strong class="req">*</strong></span>
+          <input type="url" id="editUrl" placeholder="https://example.danminlove.com" required>
+        </label>
+        <label class="field">
+          <span>사내망 우회 주소 (Vercel, 선택)</span>
+          <input type="url" id="editVercelUrl" placeholder="https://example.vercel.app">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>내부 IP</span>
+            <input type="text" id="editInternalHost" placeholder="192.168.0.44">
+          </label>
+          <label class="field">
+            <span>호스트 포트</span>
+            <input type="number" id="editInternalPort" min="1" max="65535" placeholder="8096">
+          </label>
+          <label class="field">
+            <span>Stack ID</span>
+            <input type="number" id="editStackId" min="0" max="9999" placeholder="28">
+          </label>
+        </div>
+        <label class="field">
+          <span>GitHub 저장소 URL (선택)</span>
+          <input type="url" id="editGithub" placeholder="https://github.com/mkotinet/...">
+        </label>
+        <label class="field">
+          <span>검색 태그 (쉼표 구분)</span>
+          <input type="text" id="editTags" placeholder="NRD-K2, PWA, 시방서">
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger-outline hidden" id="btnDeleteApp">🗑️ 삭제</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn-outline" data-close-modal="modalEditor">취소</button>
+        <button type="submit" class="btn-primary" id="btnSaveApp">저장하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 3) PWA 브라우저별 설치 가이드 모달 -->
+  <dialog class="app-dialog" id="modalPwaGuide" aria-labelledby="pwaGuideTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="pwaGuideTitle">📱 홈 화면에 앱으로 설치하기</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="modalPwaGuide" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body guide-list">
+        <div class="guide-item">
+          <strong>🤖 구글 크롬 (Android / PC)</strong>
+          <p>상단 [📥 설치하기] 버튼 또는 주소창 우측 설치 아이콘을 누르면 독립 앱(WebAPK)으로 즉시 설치됩니다.</p>
+        </div>
+        <div class="guide-item">
+          <strong>🌐 삼성인터넷 (Galaxy)</strong>
+          <p>우측 하단 [≡ 메뉴] ➔ [현재 페이지 추가] 선택 후 단순 [홈 화면] 대신 반드시 <strong>👉 [앱 (App)]</strong>을 선택해 주세요.</p>
+        </div>
+        <div class="guide-item">
+          <strong>🐳 네이버 웨일</strong>
+          <p>웨일은 브라우저 정책상 웹앱 대신 북마크로 저장됩니다. 독립 앱 실행을 원하시면 크롬 또는 삼성인터넷 사용을 권장합니다.</p>
+        </div>
+        <div class="guide-item">
+          <strong>🍎 아이폰 / 아이패드 (iOS Safari)</strong>
+          <p>하단 [공유 ⎋] 버튼 ➔ 스크롤하여 <strong>[홈 화면에 추가 ➕]</strong>를 누르면 홈 화면에 아이콘이 생성됩니다.</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="modalPwaGuide">확인</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 4) 업데이트 소식 / What's New 모달 (Rule 16) -->
+  <dialog class="app-dialog" id="modalWhatsNew" aria-labelledby="whatsNewTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="version-badge" id="wnVersion">v1.0.0</span>
+          <div>
+            <h2 id="whatsNewTitle">새로운 기능 및 업데이트</h2>
+            <p class="modal-sub" id="wnReleasedAt"></p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="modalWhatsNew" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="wn-summary" id="wnReleaseNotes"></p>
+        <div class="wn-features" id="wnFeatures"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnDismissWhatsNew">확인하고 계속하기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 5) 키보드 단축키 모달 -->
+  <dialog class="app-dialog" id="modalShortcuts" aria-labelledby="shortcutsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="shortcutsTitle">⌨️ 키보드 단축키</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="modalShortcuts" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body shortcut-list">
+        <div class="shortcut-row"><kbd>/</kbd><span>앱 검색창 즉시 포커스</span></div>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>H</kbd><span>상단 메뉴바 접기 / 펼치기</span></div>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>F</kbd><span>100% 몰입형 전체화면 (Zen Mode)</span></div>
+        <div class="shortcut-row"><kbd>V</kbd><span>카드 그리드 ↔ 한눈에 주소표 전환</span></div>
+        <div class="shortcut-row"><kbd>R</kbd><span>실시간 서버 상태 즉시 새로고침</span></div>
+        <div class="shortcut-row"><kbd>ESC</kbd><span>전체화면 종료 / 열린 창 닫기</span></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="modalShortcuts">닫기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js?v=1.0.0" defer></script>
+</body>
+</html>

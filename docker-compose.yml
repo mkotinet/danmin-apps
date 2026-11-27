@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  danmin-apps:
+    image: node:20-alpine
+    container_name: danmin-apps
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "8096:80"
+    volumes:
+      - danmin_apps_data:/app/data
+    environment:
+      - PORT=80
+      - TZ=Asia/Seoul
+      - NODE_ENV=production
+      - DATA_DIR=/app/data
+      - ADMIN_PIN=${ADMIN_PIN:-danmin2026}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/api/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    command: >
+      /bin/sh -c "
+        apk add --no-cache git &&
+        rm -rf /app_src &&
+        git clone --depth 1 https://github.com/mkotinet/danmin-apps.git /app_src &&
+        mkdir -p /app/data &&
+        cd /app_src &&
+        node server.js
+      "
+    networks:
+      - npm_default
+
+volumes:
+  danmin_apps_data:
+    name: danmin_apps_data
+
+networks:
+  npm_default:
+    external: true
