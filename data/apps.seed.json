@@ -352,6 +352,28 @@
     "order": 160
   },
   {
+    "id": "kax-hub",
+    "name": "KakaoTalk AX Hub",
+    "subtitle": "DS1019+ 하이브리드 카카오톡 관제",
+    "description": "로컬 Mac/Windows kax 브리지(WSS)·승인 대기열·원격 MCP·DS920+ n8n 시너지 PWA 관제 허브",
+    "icon": "💬",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "포털·관리",
+    "url": "https://kax.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8097,
+    "healthPath": "/api/healthz",
+    "stackId": 29,
+    "github": "https://github.com/mkotinet/kakaotalk-ax",
+    "kind": "web",
+    "tags": ["카카오톡", "AX", "MCP", "n8n", "PWA", "WSS"],
+    "featured": true,
+    "order": 165
+  },
+  {
     "id": "danmin-apps",
     "name": "단민 앱 포털 (현재 페이지)",
     "subtitle": "Danmin Apps Hub",
