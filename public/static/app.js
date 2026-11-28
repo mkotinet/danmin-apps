@@ -54,9 +54,20 @@
   }
 
   const CLIENT_VERSION =
-    document.querySelector('meta[name="app-version"]')?.getAttribute('content') || '1.0.0';
+    document.querySelector('meta[name="app-version"]')?.getAttribute('content') || '1.1.0';
 
   const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches;
+
+  function getCategoryIcon(cat) {
+    const c = String(cat || '').toLowerCase();
+    if (c.includes('엔지니어링') || c.includes('시방') || c.includes('도면')) return '📐';
+    if (c.includes('학습') || c.includes('교육') || c.includes('맞춤법') || c.includes('공부') || c.includes('단어')) return '📚';
+    if (c.includes('업무') || c.includes('생산') || c.includes('보고') || c.includes('관리') || c.includes('차량')) return '💼';
+    if (c.includes('미디어') || c.includes('도구') || c.includes('스트리밍') || c.includes('영상') || c.includes('음악')) return '🎬';
+    if (c.includes('인프라') || c.includes('포털') || c.includes('시스템') || c.includes('도커') || c.includes('dns')) return '⚙️';
+    if (c.includes('가족') || c.includes('생활') || c.includes('건강') || c.includes('케어')) return '🏡';
+    return '📂';
+  }
 
   const state = {
     apps: [],
@@ -68,7 +79,7 @@
     searchQuery: '',
     onlyOnline: false,
     onlyVercel: false,
-    groupByNas: localStorage.getItem('danmin_apps_group_nas') !== '0',
+    groupMode: localStorage.getItem('danmin_apps_group_mode') || 'category', // 'category' | 'nas' | 'none'
     viewMode: localStorage.getItem('danmin_apps_view') || 'card',
     theme: localStorage.getItem('danmin_apps_theme') || 'dark',
     topbarCollapsed: localStorage.getItem('danmin_apps_topbar_collapsed') === '1',
@@ -78,6 +89,14 @@
     lastKstDate: getKstDateString(),
     versionMeta: null,
     loadingStatus: false,
+    token: localStorage.getItem('danmin_auth_token') || '',
+    currentUser: (() => {
+      try {
+        return JSON.parse(localStorage.getItem('danmin_auth_user') || 'null');
+      } catch {
+        return null;
+      }
+    })(),
   };
 
   // DOM Cache
@@ -143,7 +162,13 @@
       infra: 'NAS 인프라',
       favorites: '★ 즐겨찾기',
     };
+    const groupNames = {
+      category: '카테고리별',
+      nas: 'NAS별',
+      none: '단일목록',
+    };
     const parts = [tabNames[state.activeTab] || state.activeTab];
+    if (state.groupMode) parts.push(groupNames[state.groupMode] || state.groupMode);
     if (state.activeCategory !== '전체') parts.push(state.activeCategory);
     if (state.searchQuery.trim()) parts.push(`"${state.searchQuery.trim()}"`);
     if (state.onlyOnline) parts.push('온라인');
@@ -159,6 +184,161 @@
     box.classList.toggle('collapsed', shouldFold);
     btn.setAttribute('aria-expanded', String(!shouldFold));
     btn.textContent = shouldFold ? '상세 필터 ▾' : '상세 필터 ▴';
+  }
+
+  // 3-1) Authentication & Session Management (Rule 9 Persistent Auth)
+  function updateAuthUI() {
+    const btnOpen = $('btnOpenAuth');
+    const badge = $('userProfileBadge');
+    const avatar = $('headerUserAvatar');
+    const name = $('headerUserName');
+    if (!btnOpen || !badge) return;
+
+    if (state.currentUser) {
+      btnOpen.classList.add('hidden');
+      badge.classList.remove('hidden');
+      const isAdmin = state.currentUser.role === 'admin' || state.currentUser.username === '단민러브';
+      if (avatar) avatar.textContent = state.currentUser.avatar || (isAdmin ? '👑' : '👤');
+      if (name) {
+        name.textContent = `${state.currentUser.nickname || state.currentUser.username}${isAdmin ? ' (관리자)' : ''}`;
+        name.title = `접속 계정: ${state.currentUser.username} (${state.currentUser.role || 'user'})`;
+      }
+    } else {
+      btnOpen.classList.remove('hidden');
+      badge.classList.add('hidden');
+    }
+  }
+
+  async function checkCurrentUser() {
+    if (!state.token) {
+      state.currentUser = null;
+      updateAuthUI();
+      return;
+    }
+    try {
+      const res = await fetch('/api/auth/me', {
+        headers: { Authorization: `Bearer ${state.token}` },
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        // 명시적 401 Unauthorized 시에만 세션 파기 (규칙 9)
+        logoutUser(false);
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        state.currentUser = data.user;
+        localStorage.setItem('danmin_auth_user', JSON.stringify(data.user));
+        updateAuthUI();
+      }
+    } catch {
+      // 오프라인 / 네트워크 지연 시에는 캐시된 currentUser 유지 (규칙 9)
+      updateAuthUI();
+    }
+  }
+
+  async function loginUser(username, password) {
+    const errBox = $('loginErrorMsg');
+    const btnSubmit = $('btnLoginSubmit');
+    if (errBox) errBox.classList.add('hidden');
+    if (btnSubmit) btnSubmit.disabled = true;
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (errBox) {
+          errBox.textContent = `❌ ${data.error || '로그인 실패'}`;
+          errBox.classList.remove('hidden');
+        }
+        return false;
+      }
+      state.token = data.token;
+      state.currentUser = data.user;
+      localStorage.setItem('danmin_auth_token', data.token);
+      localStorage.setItem('danmin_auth_user', JSON.stringify(data.user));
+      updateAuthUI();
+      closeModal('modalAuth');
+      const isAdmin = data.user.role === 'admin' || data.user.username === '단민러브';
+      showToast(`🎉 ${isAdmin ? '👑 최고관리자' : '👋'} ${data.user.nickname || data.user.username}님, 로그인되었습니다!`);
+      return true;
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent = `❌ 네트워크 오류: ${err.message}`;
+        errBox.classList.remove('hidden');
+      }
+      return false;
+    } finally {
+      if (btnSubmit) btnSubmit.disabled = false;
+    }
+  }
+
+  async function registerUser(payload) {
+    const errBox = $('regErrorMsg');
+    const btnSubmit = $('btnRegisterSubmit');
+    if (errBox) errBox.classList.add('hidden');
+    if (btnSubmit) btnSubmit.disabled = true;
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (errBox) {
+          errBox.textContent = `❌ ${data.error || '회원가입 실패'}`;
+          errBox.classList.remove('hidden');
+        }
+        return false;
+      }
+      state.token = data.token;
+      state.currentUser = data.user;
+      localStorage.setItem('danmin_auth_token', data.token);
+      localStorage.setItem('danmin_auth_user', JSON.stringify(data.user));
+      updateAuthUI();
+      closeModal('modalAuth');
+      showToast(`🎉 회원가입 및 로그인이 완료되었습니다: ${data.user.nickname || data.user.username}님 환영합니다!`);
+      return true;
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent = `❌ 네트워크 오류: ${err.message}`;
+        errBox.classList.remove('hidden');
+      }
+      return false;
+    } finally {
+      if (btnSubmit) btnSubmit.disabled = false;
+    }
+  }
+
+  async function logoutUser(notify = true) {
+    if (state.token) {
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${state.token}` },
+      }).catch(() => {});
+    }
+    state.token = '';
+    state.currentUser = null;
+    localStorage.removeItem('danmin_auth_token');
+    localStorage.removeItem('danmin_auth_user');
+    updateAuthUI();
+    if (notify) showToast('로그아웃되었습니다.');
+  }
+
+  function setGroupMode(mode) {
+    const valid = ['category', 'nas', 'none'].includes(mode) ? mode : 'category';
+    state.groupMode = valid;
+    localStorage.setItem('danmin_apps_group_mode', valid);
+    document.querySelectorAll('.group-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-group-mode') === valid);
+    });
+    renderApps();
   }
 
   function setViewMode(mode) {
@@ -415,50 +595,94 @@
     }
     emptyState.classList.add('hidden');
 
-    const shouldSplitNas =
-      state.groupByNas && state.activeTab !== 'DS1019+' && state.activeTab !== 'DS920+';
+    // 1) 📂 카테고리별 묶어보기 (Category Grouping)
+    if (state.groupMode === 'category') {
+      const categoryMap = new Map();
+      for (const app of filtered) {
+        const cat = app.category || '기타';
+        if (!categoryMap.has(cat)) categoryMap.set(cat, []);
+        categoryMap.get(cat).push(app);
+      }
 
-    if (!shouldSplitNas) {
-      container.innerHTML =
-        state.viewMode === 'table'
-          ? renderTableHtml(filtered)
-          : `<div class="cards-grid">${filtered.map(renderCardHtml).join('')}</div>`;
+      const priorityOrder = ['엔지니어링', '학습·교육', '업무·생산성', '미디어·도구', '가족·생활', 'NAS 인프라', '기타'];
+      const sortedCategories = Array.from(categoryMap.keys()).sort((a, b) => {
+        const pa = priorityOrder.indexOf(a);
+        const pb = priorityOrder.indexOf(b);
+        if (pa !== -1 && pb !== -1) return pa - pb;
+        if (pa !== -1) return -1;
+        if (pb !== -1) return 1;
+        return a.localeCompare(b, 'ko');
+      });
+
+      container.innerHTML = sortedCategories
+        .map((catName) => {
+          const items = categoryMap.get(catName);
+          const onlineCount = items.filter((a) => state.statuses[a.id]?.status === 'online').length;
+          const body =
+            state.viewMode === 'table'
+              ? renderTableHtml(items)
+              : `<div class="cards-grid">${items.map(renderCardHtml).join('')}</div>`;
+          return `
+            <section class="category-section">
+              <div class="category-section-header">
+                <div class="category-title-group">
+                  <span class="category-icon" aria-hidden="true">${getCategoryIcon(catName)}</span>
+                  <h2 class="category-title">${escapeHtml(catName)}</h2>
+                  <span class="tab-count">${items.length}</span>
+                </div>
+                <span class="category-meta">${onlineCount}개 온라인 (${items.length}개 중)</span>
+              </div>
+              ${body}
+            </section>
+          `;
+        })
+        .join('');
       return;
     }
 
-    const groups = [
-      { key: 'DS920+', title: '🟦 Synology DS920+ (192.168.0.96)', items: [] },
-      { key: 'DS1019+', title: '🟩 Synology DS1019+ (192.168.0.44)', items: [] },
-      { key: '기타', title: '🌐 기타 / 클라우드', items: [] },
-    ];
-    for (const app of filtered) {
-      const target = groups.find((g) => g.key === app.nas) || groups[2];
-      target.items.push(app);
+    // 2) 🖥️ NAS 기기별 묶어보기 (NAS Grouping)
+    if (state.groupMode === 'nas') {
+      const groups = [
+        { key: 'DS920+', title: '🟦 Synology DS920+ (192.168.0.96)', items: [] },
+        { key: 'DS1019+', title: '🟩 Synology DS1019+ (192.168.0.44)', items: [] },
+        { key: '기타', title: '🌐 기타 / 클라우드', items: [] },
+      ];
+      for (const app of filtered) {
+        const target = groups.find((g) => g.key === app.nas) || groups[2];
+        target.items.push(app);
+      }
+
+      container.innerHTML = groups
+        .filter((g) => g.items.length > 0)
+        .map((g) => {
+          const body =
+            state.viewMode === 'table'
+              ? renderTableHtml(g.items)
+              : `<div class="cards-grid">${g.items.map(renderCardHtml).join('')}</div>`;
+          return `
+            <section class="nas-section">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <h2 class="section-title">${escapeHtml(g.title)}</h2>
+                  <span class="tab-count">${g.items.length}</span>
+                </div>
+                <span class="section-meta">${
+                  g.items.filter((a) => state.statuses[a.id]?.status === 'online').length
+                } 온라인</span>
+              </div>
+              ${body}
+            </section>
+          `;
+        })
+        .join('');
+      return;
     }
 
-    container.innerHTML = groups
-      .filter((g) => g.items.length > 0)
-      .map((g) => {
-        const body =
-          state.viewMode === 'table'
-            ? renderTableHtml(g.items)
-            : `<div class="cards-grid">${g.items.map(renderCardHtml).join('')}</div>`;
-        return `
-          <section class="nas-section">
-            <div class="section-header">
-              <div class="section-title-group">
-                <h2 class="section-title">${escapeHtml(g.title)}</h2>
-                <span class="tab-count">${g.items.length}</span>
-              </div>
-              <span class="section-meta">${
-                g.items.filter((a) => state.statuses[a.id]?.status === 'online').length
-              } 온라인</span>
-            </div>
-            ${body}
-          </section>
-        `;
-      })
-      .join('');
+    // 3) 📄 단일 목록 보기 (Single List without groups)
+    container.innerHTML =
+      state.viewMode === 'table'
+        ? renderTableHtml(filtered)
+        : `<div class="cards-grid">${filtered.map(renderCardHtml).join('')}</div>`;
   }
 
   // 5) Data Loading & Live Health Monitor
@@ -585,9 +809,17 @@
   }
 
   function openEditorModal(app = null) {
+    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === '단민러브';
     $('editorTitle').textContent = app ? `앱 수정 — ${app.name}` : '새 앱 주소 등록';
     $('editId').value = app ? app.id : '';
-    $('editPin').value = sessionStorage.getItem('danmin_admin_pin') || '';
+    $('editPin').value = isAdmin ? 'ADMIN_SESSION' : (sessionStorage.getItem('danmin_admin_pin') || '');
+    if (isAdmin) {
+      $('editPin').placeholder = '최고관리자("단민러브") 세션으로 자동 인증됨';
+      $('editPin').removeAttribute('required');
+    } else {
+      $('editPin').placeholder = '관리자 PIN 입력 (또는 로그인)';
+      $('editPin').setAttribute('required', 'required');
+    }
     $('editIcon').value = app ? app.icon || '🌐' : '🚀';
     $('editName').value = app ? app.name : '';
     $('editSubtitle').value = app ? app.subtitle || '' : '';
@@ -609,9 +841,10 @@
 
   async function submitEditor(e) {
     e.preventDefault();
+    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === '단민러브';
     const pin = $('editPin').value.trim();
-    if (!pin) {
-      showToast('⚠️ 관리자 PIN을 입력해 주세요.');
+    if (!isAdmin && (!pin || pin === 'ADMIN_SESSION')) {
+      showToast('⚠️ 관리자 로그인 또는 PIN을 입력해 주세요.');
       return;
     }
     const id = $('editId').value.trim();
@@ -633,10 +866,14 @@
       tags: $('editTags').value,
     };
 
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+    if (pin && pin !== 'ADMIN_SESSION') headers['X-Admin-Pin'] = pin;
+
     try {
       const res = await fetch(id ? `/api/apps/${encodeURIComponent(id)}` : '/api/apps', {
         method: id ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin },
+        headers,
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -644,7 +881,7 @@
         showToast(`❌ ${data.error || '저장 실패'}`);
         return;
       }
-      sessionStorage.setItem('danmin_admin_pin', pin);
+      if (pin && pin !== 'ADMIN_SESSION') sessionStorage.setItem('danmin_admin_pin', pin);
       closeModal('modalEditor');
       showToast(id ? '✅ 앱 정보가 수정되었습니다.' : '✅ 새 앱이 등록되었습니다.');
       await loadApps();
@@ -656,23 +893,29 @@
 
   async function deleteEditingApp() {
     const id = $('editId').value.trim();
+    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === '단민러브';
     const pin = $('editPin').value.trim();
-    if (!id || !pin) {
-      showToast('⚠️ 삭제하려면 관리자 PIN이 필요합니다.');
+    if (!isAdmin && (!pin || pin === 'ADMIN_SESSION')) {
+      showToast('⚠️ 삭제하려면 관리자 로그인 또는 PIN이 필요합니다.');
       return;
     }
     if (!window.confirm('이 앱 항목을 포털 목록에서 삭제하시겠습니까?')) return;
+
+    const headers = {};
+    if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+    if (pin && pin !== 'ADMIN_SESSION') headers['X-Admin-Pin'] = pin;
+
     try {
       const res = await fetch(`/api/apps/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { 'X-Admin-Pin': pin },
+        headers,
       });
       const data = await res.json();
       if (!res.ok) {
         showToast(`❌ ${data.error || '삭제 실패'}`);
         return;
       }
-      sessionStorage.setItem('danmin_admin_pin', pin);
+      if (pin && pin !== 'ADMIN_SESSION') sessionStorage.setItem('danmin_admin_pin', pin);
       closeModal('modalEditor');
       showToast('🗑️ 앱이 목록에서 삭제되었습니다.');
       await loadApps();
@@ -917,6 +1160,48 @@
     $('btnRefreshStatus')?.addEventListener('click', () => loadStatuses({ force: true }));
     $('btnAddApp')?.addEventListener('click', () => openEditorModal(null));
 
+    // Auth Controls
+    $('btnOpenAuth')?.addEventListener('click', () => {
+      $('loginErrorMsg')?.classList.add('hidden');
+      $('regErrorMsg')?.classList.add('hidden');
+      openModal('modalAuth');
+    });
+    $('tabAuthLogin')?.addEventListener('click', () => {
+      $('tabAuthLogin')?.classList.add('active');
+      $('tabAuthRegister')?.classList.remove('active');
+      $('formLogin')?.classList.remove('hidden');
+      $('formRegister')?.classList.add('hidden');
+    });
+    $('tabAuthRegister')?.addEventListener('click', () => {
+      $('tabAuthRegister')?.classList.add('active');
+      $('tabAuthLogin')?.classList.remove('active');
+      $('formRegister')?.classList.remove('hidden');
+      $('formLogin')?.classList.add('hidden');
+    });
+    $('formLogin')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = $('loginUsername').value.trim();
+      const p = $('loginPassword').value;
+      await loginUser(u, p);
+    });
+    $('formRegister')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = $('regUsername').value.trim();
+      const p = $('regPassword').value;
+      const nick = $('regNickname').value.trim();
+      const avatar = $('regAvatar').value;
+      await registerUser({ username: u, password: p, nickname: nick, avatar });
+    });
+    $('btnLogout')?.addEventListener('click', () => logoutUser(true));
+
+    // Group Mode Segmented Buttons
+    document.querySelectorAll('.group-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-group-mode');
+        setGroupMode(mode);
+      });
+    });
+
     // PWA & Footer Links
     $('btnInstallHeader')?.addEventListener('click', triggerPwaInstall);
     $('btnPwaInstallNow')?.addEventListener('click', triggerPwaInstall);
@@ -1039,6 +1324,10 @@
       if (e.persisted) onWake();
     });
     window.addEventListener('focus', checkDateTransition);
+    window.addEventListener('online', () => {
+      checkCurrentUser();
+      loadStatuses({ force: false });
+    });
     setInterval(checkDateTransition, 60_000);
   }
 
@@ -1051,8 +1340,8 @@
 
   async function init() {
     applyTheme();
-    if ($('chkGroupByNas')) $('chkGroupByNas').checked = state.groupByNas;
-    if ($('chkGroupByNasMobile')) $('chkGroupByNasMobile').checked = state.groupByNas;
+    updateAuthUI();
+    setGroupMode(state.groupMode);
 
     // Restore saved tab highlight
     document.querySelectorAll('.tab-btn').forEach((b) => {
@@ -1071,6 +1360,7 @@
 
     await loadApps();
     loadStatuses({ force: false });
+    checkCurrentUser();
 
     setTimeout(checkAppVersionUpdate, 1200);
     setTimeout(checkWhatsNewPopup, 700);

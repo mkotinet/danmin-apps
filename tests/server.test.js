@@ -42,7 +42,7 @@ test('healthz, version, PWA manifest/sw headers and OWASP security headers', asy
     assert.equal(ver.status, 200);
     assert.match(ver.headers.get('cache-control') || '', /no-store/);
     const verJson = await ver.json();
-    assert.equal(verJson.version, '1.0.0');
+    assert.equal(verJson.version, '1.1.0');
     assert.ok(Array.isArray(verJson.features) && verJson.features.length >= 3);
 
     for (const method of ['GET', 'HEAD']) {
@@ -201,6 +201,122 @@ test('admin CRUD requires valid PIN, validates URLs, persists and writes audit l
     const auditJson = await auditRes.json();
     assert.ok(auditJson.logs.some((l) => l.action === 'APP_CREATED'));
     assert.ok(auditJson.logs.some((l) => l.action === 'APP_DELETED'));
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('user registration, login, profile me, and logout APIs', async () => {
+  const ctx = await startTestServer();
+  try {
+    // 1) 회원가입
+    const regRes = await fetch(`${ctx.baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'testuser',
+        password: 'password123',
+        nickname: '테스트유저',
+        avatar: '🌸',
+      }),
+    });
+    assert.equal(regRes.status, 201);
+    const regJson = await regRes.json();
+    assert.equal(regJson.ok, true);
+    assert.equal(regJson.user.username, 'testuser');
+    assert.equal(regJson.user.role, 'user');
+    assert.ok(regJson.token);
+
+    // 2) 프로필 조회
+    const meRes = await fetch(`${ctx.baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${regJson.token}` },
+    });
+    assert.equal(meRes.status, 200);
+    const meJson = await meRes.json();
+    assert.equal(meJson.user.username, 'testuser');
+
+    // 3) 일반 유저는 관리자 CRUD 불가 (401/403)
+    const denyRes = await fetch(`${ctx.baseUrl}/api/apps`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${regJson.token}`,
+      },
+      body: JSON.stringify({ name: 'Hacker App', url: 'https://hacker.danminlove.com' }),
+    });
+    assert.equal(denyRes.status, 401);
+
+    // 4) 로그아웃
+    const logoutRes = await fetch(`${ctx.baseUrl}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${regJson.token}` },
+    });
+    assert.equal(logoutRes.status, 200);
+
+    // 5) 로그아웃 후 프로필 조회 401
+    const meAfterLogout = await fetch(`${ctx.baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${regJson.token}` },
+    });
+    assert.equal(meAfterLogout.status, 401);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('admin \'단민러브\' can login with matching adminPin or legacy hash and perform CRUD via Bearer token', async () => {
+  const ctx = await startTestServer({ adminPin: 'danmin2026' });
+  try {
+    // 1) '단민러브' 최고관리자 로그인 (기존 앱들과 동일한 계정/PIN 호환 지원)
+    const loginRes = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: '단민러브',
+        password: 'danmin2026',
+      }),
+    });
+    assert.equal(loginRes.status, 200);
+    const loginJson = await loginRes.json();
+    assert.equal(loginJson.ok, true);
+    assert.equal(loginJson.user.username, '단민러브');
+    assert.equal(loginJson.user.role, 'admin');
+    assert.ok(loginJson.token);
+
+    // 2) Bearer 토큰으로 관리자 앱 등록 성공
+    const createRes = await fetch(`${ctx.baseUrl}/api/apps`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginJson.token}`,
+      },
+      body: JSON.stringify({
+        id: 'admin-created-app',
+        name: '관리자 생성 앱',
+        nas: 'DS1019+',
+        group: 'custom',
+        category: '엔지니어링',
+        url: 'https://adminapp.danminlove.com',
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const createJson = await createRes.json();
+    assert.equal(createJson.app.id, 'admin-created-app');
+
+    // 3) Bearer 토큰으로 감사 로그 조회 성공
+    const auditRes = await fetch(`${ctx.baseUrl}/api/admin/audit`, {
+      headers: { Authorization: `Bearer ${loginJson.token}` },
+    });
+    assert.equal(auditRes.status, 200);
+    const auditJson = await auditRes.json();
+    assert.ok(auditJson.logs.some((l) => l.action === 'LOGIN_SUCCESS' && l.target === '단민러브'));
+    assert.ok(auditJson.logs.some((l) => l.action === 'APP_CREATED' && l.target === 'admin-created-app'));
+
+    // 4) Bearer 토큰으로 앱 삭제 성공
+    const delRes = await fetch(`${ctx.baseUrl}/api/apps/admin-created-app`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${loginJson.token}` },
+    });
+    assert.equal(delRes.status, 200);
   } finally {
     await ctx.close();
   }

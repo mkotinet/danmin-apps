@@ -137,17 +137,40 @@ function createAppServer(options = {}) {
   });
 
   const adminLimiter = new SlidingRateLimiter(20, 60_000);
+  const authLimiter = new SlidingRateLimiter(30, 60_000);
   const forceProbeLimiter = new SlidingRateLimiter(12, 60_000);
 
   function loadVersion() {
     try {
       return JSON.parse(fs.readFileSync(versionPath, 'utf8'));
     } catch {
-      return { version: '1.0.0', build: 'unknown', name: '단민 앱 포털', features: [] };
+      return { version: '1.1.0', build: 'unknown', name: '단민 앱 포털', features: [] };
     }
   }
 
-  function verifyAdmin(req) {
+  function extractToken(req, urlObj) {
+    const authHeader = req.headers['authorization'] || '';
+    if (authHeader.toLowerCase().startsWith('bearer ')) {
+      return authHeader.slice(7).trim();
+    }
+    const tokenParam = urlObj?.searchParams?.get('token');
+    if (tokenParam) return tokenParam.trim();
+    return '';
+  }
+
+  function getAuthenticatedUser(req, urlObj) {
+    const token = extractToken(req, urlObj);
+    if (!token) return null;
+    return store.getUserByToken(token);
+  }
+
+  function verifyAdmin(req, urlObj) {
+    // 1) Bearer 토큰 검증: 'admin' 역할 또는 '단민러브' 최고관리자
+    const user = getAuthenticatedUser(req, urlObj);
+    if (user && (user.role === 'admin' || user.username === '단민러브')) {
+      return true;
+    }
+    // 2) 레거시 X-Admin-Pin 헤더 검증
     const provided = req.headers['x-admin-pin'] || '';
     return Boolean(adminPin) && timingSafeCompare(provided, adminPin);
   }
@@ -270,14 +293,84 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // 5) Admin Auth Verify & Audit Logs
+      // 5) User Authentication & Session APIs
+      if (pathname === '/api/auth/register' && method === 'POST') {
+        if (!authLimiter.allow(ip)) {
+          sendJson(res, 429, { error: '회원가입 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' });
+          return;
+        }
+        try {
+          const body = await readJsonBody(req);
+          const data = await store.registerUser(body);
+          await store.recordAudit({
+            action: 'REGISTER_SUCCESS',
+            target: data.user.username,
+            ip,
+            ua,
+            detail: `Role: ${data.user.role}`,
+          });
+          sendJson(res, 201, { ok: true, ...data });
+        } catch (err) {
+          sendJson(res, 400, { error: err.message });
+        }
+        return;
+      }
+
+      if (pathname === '/api/auth/login' && method === 'POST') {
+        if (!authLimiter.allow(ip)) {
+          sendJson(res, 429, { error: '로그인 시도 횟수를 초과했습니다. 1분 후 다시 시도해 주세요.' });
+          return;
+        }
+        const body = await readJsonBody(req);
+        try {
+          const data = await store.authenticateUser(body?.username, body?.password, adminPin);
+          await store.recordAudit({
+            action: 'LOGIN_SUCCESS',
+            target: data.user.username,
+            ip,
+            ua,
+            detail: `Role: ${data.user.role}`,
+          });
+          sendJson(res, 200, { ok: true, ...data });
+        } catch (err) {
+          await store.recordAudit({
+            action: 'LOGIN_FAIL',
+            target: body?.username || 'unknown',
+            ip,
+            ua,
+            status: 'DENIED',
+            detail: err.message,
+          });
+          sendJson(res, 401, { error: err.message });
+        }
+        return;
+      }
+
+      if (pathname === '/api/auth/me' && method === 'GET') {
+        const user = getAuthenticatedUser(req, urlObj);
+        if (!user) {
+          sendJson(res, 401, { error: '로그인이 필요합니다.' });
+          return;
+        }
+        sendJson(res, 200, { ok: true, user });
+        return;
+      }
+
+      if (pathname === '/api/auth/logout' && method === 'POST') {
+        const token = extractToken(req, urlObj);
+        await store.invalidateToken(token);
+        sendJson(res, 200, { ok: true, message: '성공적으로 로그아웃되었습니다.' });
+        return;
+      }
+
+      // 6) Admin Auth Verify & Audit Logs
       if (pathname === '/api/admin/verify' && method === 'POST') {
         if (!adminLimiter.allow(ip)) {
           sendJson(res, 429, { error: '시도 횟수를 초과했습니다. 1분 후 다시 시도하세요.' });
           return;
         }
         const body = await readJsonBody(req);
-        const ok = timingSafeCompare(body?.pin || '', adminPin);
+        const ok = timingSafeCompare(body?.pin || '', adminPin) || verifyAdmin(req, urlObj);
         await store.recordAudit({
           action: ok ? 'ADMIN_VERIFY_OK' : 'ADMIN_VERIFY_FAIL',
           target: 'admin',
@@ -294,7 +387,7 @@ function createAppServer(options = {}) {
       }
 
       if (pathname === '/api/admin/audit' && method === 'GET') {
-        if (!verifyAdmin(req)) {
+        if (!verifyAdmin(req, urlObj)) {
           sendJson(res, 401, { error: '관리자 인증이 필요합니다.' });
           return;
         }
@@ -302,15 +395,15 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // 6) Admin CRUD on /api/apps
+      // 7) Admin CRUD on /api/apps
       if (pathname === '/api/apps' && method === 'POST') {
         if (!adminLimiter.allow(ip)) {
           sendJson(res, 429, { error: '요청이 너무 많습니다.' });
           return;
         }
-        if (!verifyAdmin(req)) {
+        if (!verifyAdmin(req, urlObj)) {
           await store.recordAudit({ action: 'APP_CREATE_DENIED', target: 'apps', ip, ua, status: 'DENIED' });
-          sendJson(res, 401, { error: '관리자 PIN 인증이 필요합니다.' });
+          sendJson(res, 401, { error: '관리자 인증(로그인 또는 PIN)이 필요합니다.' });
           return;
         }
         const body = await readJsonBody(req);
@@ -322,8 +415,8 @@ function createAppServer(options = {}) {
       }
 
       if (pathname === '/api/apps/reset' && method === 'POST') {
-        if (!verifyAdmin(req)) {
-          sendJson(res, 401, { error: '관리자 PIN 인증이 필요합니다.' });
+        if (!verifyAdmin(req, urlObj)) {
+          sendJson(res, 401, { error: '관리자 인증(로그인 또는 PIN)이 필요합니다.' });
           return;
         }
         const apps = await store.resetToSeed();
@@ -337,9 +430,9 @@ function createAppServer(options = {}) {
       if (appIdMatch) {
         const appId = appIdMatch[1];
         if (method === 'PUT') {
-          if (!verifyAdmin(req)) {
+          if (!verifyAdmin(req, urlObj)) {
             await store.recordAudit({ action: 'APP_UPDATE_DENIED', target: appId, ip, ua, status: 'DENIED' });
-            sendJson(res, 401, { error: '관리자 PIN 인증이 필요합니다.' });
+            sendJson(res, 401, { error: '관리자 인증(로그인 또는 PIN)이 필요합니다.' });
             return;
           }
           const body = await readJsonBody(req);
@@ -354,9 +447,9 @@ function createAppServer(options = {}) {
           return;
         }
         if (method === 'DELETE') {
-          if (!verifyAdmin(req)) {
+          if (!verifyAdmin(req, urlObj)) {
             await store.recordAudit({ action: 'APP_DELETE_DENIED', target: appId, ip, ua, status: 'DENIED' });
-            sendJson(res, 401, { error: '관리자 PIN 인증이 필요합니다.' });
+            sendJson(res, 401, { error: '관리자 인증(로그인 또는 PIN)이 필요합니다.' });
             return;
           }
           const removed = await store.deleteApp(appId);

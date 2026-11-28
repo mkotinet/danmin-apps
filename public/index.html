@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="app-version" content="1.0.0">
+  <meta name="app-version" content="1.1.0">
   <meta name="theme-color" content="#0b0f17">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=1.0.0">
+  <link rel="stylesheet" href="/static/style.css?v=1.1.0">
 </head>
 <body>
   <!-- 상단 통합 헤더 및 제어 바 (접기/펼치기 지원) -->
@@ -44,6 +44,19 @@
           </div>
           <button type="button" class="btn-icon-text" id="btnTheme" title="다크/라이트 테마 전환">🌗</button>
           <button type="button" class="btn-icon-text" id="btnAddApp" title="새 앱 주소 등록 (관리자)">＋ 앱 추가</button>
+
+          <!-- 사용자 로그인 / 프로필 영역 -->
+          <div class="user-auth-wrap" id="userAuthWrap">
+            <button type="button" class="btn-icon-text btn-auth" id="btnOpenAuth" title="로그인 및 회원가입">
+              <span aria-hidden="true">👤</span><span class="auth-btn-label">로그인</span>
+            </button>
+            <div class="user-profile-badge hidden" id="userProfileBadge">
+              <span class="user-avatar" id="headerUserAvatar">👑</span>
+              <span class="user-name" id="headerUserName">단민러브</span>
+              <button type="button" class="btn-logout-mini" id="btnLogout" title="로그아웃">로그아웃</button>
+            </div>
+          </div>
+
           <button type="button" class="btn-icon-text" id="btnInstallHeader" title="홈 화면에 앱 설치">📥</button>
           <button type="button" class="btn-icon-text" id="btnNotify" title="상태 알림 켜기">🔔</button>
           <button type="button" class="btn-icon-text" id="btnToggleTopbar" title="상단 메뉴 접기/펼치기 (Alt+H)">▲ 접기</button>
@@ -84,10 +97,13 @@
             상세 필터 ▾
           </button>
 
-          <label class="toggle-pill desktop-only" title="DS1019+ / DS920+ 시놀로지별로 섹션을 구분해 표시">
-            <input type="checkbox" id="chkGroupByNas" checked>
-            <span>NAS별 구분 보기</span>
-          </label>
+          <!-- 그룹 묶어보기 방식 (카테고리별 / NAS별 / 단일목록) -->
+          <div class="group-mode-segmented" role="group" aria-label="그룹 묶어보기 방식">
+            <span class="group-mode-label hide-xs">묶음:</span>
+            <button type="button" class="group-btn active" data-group-mode="category" id="btnGroupCategory" title="각 앱들을 카테고리별(엔지니어링, 학습, 인프라 등)로 묶어보기">📂 카테고리별</button>
+            <button type="button" class="group-btn" data-group-mode="nas" id="btnGroupNas" title="설치된 NAS 기기별(DS920+, DS1019+)로 묶어보기">🖥️ NAS별</button>
+            <button type="button" class="group-btn" data-group-mode="none" id="btnGroupNone" title="그룹 구분 없이 단일 목록으로 보기">📄 단일목록</button>
+          </div>
         </div>
 
         <!-- 3행: 탭 & 필터 (모바일에서는 아코디언으로 기본 접힘 & 검색 시 자동 접힘) -->
@@ -378,6 +394,81 @@
     </div>
   </dialog>
 
-  <script src="/static/app.js?v=1.0.0" defer></script>
+  <!-- 6) 사용자 로그인 / 회원가입 모달 -->
+  <dialog class="app-dialog" id="modalAuth" aria-labelledby="authTitle">
+    <div class="modal-sheet modal-auth-sheet">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">🔐</span>
+          <div>
+            <h2 id="authTitle">포털 접속 로그인</h2>
+            <p class="modal-sub">단민 시놀로지 패밀리 계정으로 접속합니다.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="modalAuth" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab-btn active" id="tabAuthLogin" role="tab" aria-selected="true">로그인</button>
+        <button type="button" class="auth-tab-btn" id="tabAuthRegister" role="tab" aria-selected="false">신규 회원가입</button>
+      </div>
+
+      <!-- 로그인 폼 -->
+      <form class="modal-body form-grid" id="formLogin">
+        <label class="field">
+          <span>아이디</span>
+          <input type="text" id="loginUsername" placeholder="아이디 입력 (최고관리자: 단민러브)" required autocomplete="username">
+        </label>
+        <label class="field">
+          <span>비밀번호</span>
+          <input type="password" id="loginPassword" placeholder="비밀번호 입력" required autocomplete="current-password">
+        </label>
+        <div class="auth-hint-box">
+          <span>💡 <strong>최고관리자 안내</strong>: 기존 단민 앱들(Spelling, HaruElec)의 대표 계정 <code>단민러브</code>와 동일한 비밀번호로 즉시 로그인 및 최고관리자 권한 연동이 지원됩니다.</span>
+        </div>
+        <div class="auth-error-msg hidden" id="loginErrorMsg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" data-close-modal="modalAuth">닫기</button>
+          <button type="submit" class="btn-primary" id="btnLoginSubmit">로그인</button>
+        </div>
+      </form>
+
+      <!-- 회원가입 폼 -->
+      <form class="modal-body form-grid hidden" id="formRegister">
+        <label class="field">
+          <span>사용할 아이디 <strong class="req">*</strong></span>
+          <input type="text" id="regUsername" placeholder="2자 이상 영문/한글/숫자" required autocomplete="username" maxlength="32">
+        </label>
+        <label class="field">
+          <span>비밀번호 <strong class="req">*</strong></span>
+          <input type="password" id="regPassword" placeholder="4자 이상 비밀번호" required autocomplete="new-password">
+        </label>
+        <div class="field-row">
+          <label class="field field-grow">
+            <span>닉네임</span>
+            <input type="text" id="regNickname" placeholder="표시될 닉네임" maxlength="32">
+          </label>
+          <label class="field field-sm">
+            <span>아바타</span>
+            <select id="regAvatar">
+              <option value="🌸">🌸 벚꽃</option>
+              <option value="👑">👑 왕관</option>
+              <option value="🐰">🐰 토끼</option>
+              <option value="🚀">🚀 로켓</option>
+              <option value="⭐">⭐ 별</option>
+              <option value="🍀">🍀 클로버</option>
+            </select>
+          </label>
+        </div>
+        <div class="auth-error-msg hidden" id="regErrorMsg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" data-close-modal="modalAuth">취소</button>
+          <button type="submit" class="btn-primary" id="btnRegisterSubmit">가입하기</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js?v=1.1.0" defer></script>
 </body>
 </html>
