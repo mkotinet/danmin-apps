@@ -17,7 +17,14 @@
     "stackId": 67,
     "github": "https://github.com/mkotinet/spec-smart-viewer",
     "kind": "web",
-    "tags": ["NRD-K2", "시방서", "PDF", "OCR", "PWA", "Vercel"],
+    "tags": [
+      "NRD-K2",
+      "시방서",
+      "PDF",
+      "OCR",
+      "PWA",
+      "Vercel"
+    ],
     "featured": true,
     "order": 10
   },
@@ -39,7 +46,13 @@
     "stackId": 66,
     "github": "https://github.com/mkotinet/drawing-smart-viewer",
     "kind": "web",
-    "tags": ["NRD-K2", "도면", "P&ID", "WebP", "PWA"],
+    "tags": [
+      "NRD-K2",
+      "도면",
+      "P&ID",
+      "WebP",
+      "PWA"
+    ],
     "featured": true,
     "order": 20
   },
@@ -61,7 +74,13 @@
     "stackId": 62,
     "github": "https://github.com/mkotinet/weekreport",
     "kind": "web",
-    "tags": ["NRD-K2", "주간보고", "공정", "엑셀", "Vercel"],
+    "tags": [
+      "NRD-K2",
+      "주간보고",
+      "공정",
+      "엑셀",
+      "Vercel"
+    ],
     "featured": true,
     "order": 30
   },
@@ -83,7 +102,13 @@
     "stackId": 22,
     "github": "https://github.com/mkotinet/FieldEngToolkit",
     "kind": "web",
-    "tags": ["CAD", "PLC", "I/O", "MTO", "적산"],
+    "tags": [
+      "CAD",
+      "PLC",
+      "I/O",
+      "MTO",
+      "적산"
+    ],
     "featured": true,
     "order": 40
   },
@@ -105,7 +130,13 @@
     "stackId": 63,
     "github": "https://github.com/mkotinet/family-care",
     "kind": "web",
-    "tags": ["가족", "날씨", "GPS", "채팅", "PWA"],
+    "tags": [
+      "가족",
+      "날씨",
+      "GPS",
+      "채팅",
+      "PWA"
+    ],
     "featured": true,
     "order": 50
   },
@@ -120,14 +151,22 @@
     "category": "학습·퀴즈",
     "url": "https://haru.danminlove.com",
     "vercelUrl": "",
-    "altUrls": ["https://haru1.danminlove.com"],
+    "altUrls": [
+      "https://haru1.danminlove.com"
+    ],
     "internalHost": "192.168.0.44",
     "internalPort": 8089,
     "healthPath": "/api/version",
     "stackId": 12,
     "github": "https://github.com/mkotinet/Spelling",
     "kind": "web",
-    "tags": ["맞춤법", "한자", "고사성어", "퀴즈", "PWA"],
+    "tags": [
+      "맞춤법",
+      "한자",
+      "고사성어",
+      "퀴즈",
+      "PWA"
+    ],
     "featured": true,
     "order": 60
   },
@@ -142,14 +181,21 @@
     "category": "학습·퀴즈",
     "url": "https://elec.danminlove.com",
     "vercelUrl": "",
-    "altUrls": ["https://haruelec.danminlove.com"],
+    "altUrls": [
+      "https://haruelec.danminlove.com"
+    ],
     "internalHost": "192.168.0.44",
     "internalPort": 8091,
     "healthPath": "/",
     "stackId": 13,
     "github": "https://github.com/mkotinet/HaruElec",
     "kind": "web",
-    "tags": ["전기기사", "자격증", "퀴즈", "PWA"],
+    "tags": [
+      "전기기사",
+      "자격증",
+      "퀴즈",
+      "PWA"
+    ],
     "featured": true,
     "order": 70
   },
@@ -171,7 +217,13 @@
     "stackId": 27,
     "github": "https://github.com/mkotinet/law-finder",
     "kind": "web",
-    "tags": ["판례", "법률", "Gemini", "AI", "PWA"],
+    "tags": [
+      "판례",
+      "법률",
+      "Gemini",
+      "AI",
+      "PWA"
+    ],
     "featured": true,
     "order": 80
   },
@@ -186,14 +238,21 @@
     "category": "정보·자동화",
     "url": "https://dash.danminlove.com",
     "vercelUrl": "",
-    "altUrls": ["https://automation.danminlove.com"],
+    "altUrls": [
+      "https://automation.danminlove.com"
+    ],
     "internalHost": "192.168.0.96",
     "internalPort": 8080,
     "healthPath": "/",
     "stackId": 21,
     "github": "https://github.com/mkotinet/d920-portainer",
     "kind": "web",
-    "tags": ["커뮤니티", "뉴스", "자동화", "대시보드"],
+    "tags": [
+      "커뮤니티",
+      "뉴스",
+      "자동화",
+      "대시보드"
+    ],
     "featured": true,
     "order": 90
   },
@@ -208,14 +267,21 @@
     "category": "정보·자동화",
     "url": "https://widget.danminlove.com/community/viewer",
     "vercelUrl": "",
-    "altUrls": ["https://widget.danminlove.com/memo_edit"],
+    "altUrls": [
+      "https://widget.danminlove.com/memo_edit"
+    ],
     "internalHost": "192.168.0.44",
     "internalPort": 5050,
     "healthPath": "/community/viewer",
     "stackId": 3,
     "github": "https://github.com/mkotinet/d1019-portainer",
     "kind": "web",
-    "tags": ["커뮤니티", "메모장", "위젯", "API"],
+    "tags": [
+      "커뮤니티",
+      "메모장",
+      "위젯",
+      "API"
+    ],
     "featured": false,
     "order": 100
   },
@@ -237,7 +303,12 @@
     "stackId": 18,
     "github": "https://github.com/mkotinet/d920-portainer",
     "kind": "web",
-    "tags": ["Streamlit", "시공", "엑셀", "분석"],
+    "tags": [
+      "Streamlit",
+      "시공",
+      "엑셀",
+      "분석"
+    ],
     "featured": false,
     "order": 110
   },
@@ -259,7 +330,11 @@
     "stackId": 39,
     "github": "https://github.com/mkotinet/d920-portainer",
     "kind": "api",
-    "tags": ["로또", "FastAPI", "API"],
+    "tags": [
+      "로또",
+      "FastAPI",
+      "API"
+    ],
     "featured": false,
     "order": 120
   },
@@ -281,7 +356,12 @@
     "stackId": 30,
     "github": "https://github.com/mkotinet/d920-portainer",
     "kind": "api",
-    "tags": ["OCR", "Gemini", "내부API", "족보"],
+    "tags": [
+      "OCR",
+      "Gemini",
+      "내부API",
+      "족보"
+    ],
     "featured": false,
     "order": 130
   },
@@ -303,30 +383,43 @@
     "stackId": 16,
     "github": "https://github.com/mkotinet/d920-portainer",
     "kind": "ondemand",
-    "tags": ["P&ID", "도면분석", "On-Demand"],
+    "tags": [
+      "P&ID",
+      "도면분석",
+      "On-Demand"
+    ],
     "featured": false,
     "order": 140
   },
   {
     "id": "gphoto-family-sync",
-    "name": "구글포토 가족 자동 백업",
-    "subtitle": "GPhoto Family Sync (Daemon)",
-    "description": "구글포토 테이크아웃 감지·EXIF 복원·Synology Photos 자동 동기화 데몬",
-    "icon": "📷",
+    "name": "구글포토 가족 동기화 모니터링",
+    "subtitle": "GPhoto Family Sync Monitor",
+    "description": "Google 공유드라이브 4인 가족 2.35TB 테이크아웃 무인 감시·고속 EXIF 복원 및 실시간 전송 모니터링 대시보드",
+    "icon": "📸",
     "nas": "DS1019+",
     "group": "custom",
     "category": "가족·생활",
-    "url": "https://photo.danminlove.com",
+    "url": "https://photosync.danminlove.com",
     "vercelUrl": "",
-    "altUrls": [],
+    "altUrls": [
+      "https://photo.danminlove.com"
+    ],
     "internalHost": "192.168.0.44",
-    "internalPort": 2283,
-    "healthPath": "/",
+    "internalPort": 8098,
+    "healthPath": "/healthz",
     "stackId": 26,
     "github": "https://github.com/mkotinet/d1019-portainer",
-    "kind": "daemon",
-    "tags": ["구글포토", "EXIF", "자동백업", "데몬"],
-    "featured": false,
+    "kind": "web",
+    "tags": [
+      "구글포토",
+      "실시간모니터링",
+      "EXIF복원",
+      "무인동기화",
+      "2.35TB",
+      "DS1019+"
+    ],
+    "featured": true,
     "order": 150
   },
   {
@@ -347,7 +440,11 @@
     "stackId": 10,
     "github": "https://github.com/mkotinet/d1019-portainer",
     "kind": "daemon",
-    "tags": ["웹소설", "다운로더", "데몬"],
+    "tags": [
+      "웹소설",
+      "다운로더",
+      "데몬"
+    ],
     "featured": false,
     "order": 160
   },
@@ -369,7 +466,14 @@
     "stackId": 29,
     "github": "https://github.com/mkotinet/kakaotalk-ax",
     "kind": "web",
-    "tags": ["카카오톡", "AX", "MCP", "n8n", "PWA", "WSS"],
+    "tags": [
+      "카카오톡",
+      "AX",
+      "MCP",
+      "n8n",
+      "PWA",
+      "WSS"
+    ],
     "featured": true,
     "order": 165
   },
@@ -391,7 +495,12 @@
     "stackId": 28,
     "github": "https://github.com/mkotinet/danmin-apps",
     "kind": "self",
-    "tags": ["포털", "런처", "PWA", "통합"],
+    "tags": [
+      "포털",
+      "런처",
+      "PWA",
+      "통합"
+    ],
     "featured": false,
     "order": 170
   },
@@ -413,7 +522,11 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["DSM", "Synology", "NAS"],
+    "tags": [
+      "DSM",
+      "Synology",
+      "NAS"
+    ],
     "featured": false,
     "order": 210
   },
@@ -435,7 +548,10 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["Docker", "Portainer"],
+    "tags": [
+      "Docker",
+      "Portainer"
+    ],
     "featured": false,
     "order": 220
   },
@@ -457,7 +573,11 @@
     "stackId": null,
     "github": "https://github.com/mkotinet/d1019-portainer",
     "kind": "web",
-    "tags": ["NPM", "SSL", "Nginx"],
+    "tags": [
+      "NPM",
+      "SSL",
+      "Nginx"
+    ],
     "featured": false,
     "order": 230
   },
@@ -479,7 +599,10 @@
     "stackId": 1,
     "github": "",
     "kind": "web",
-    "tags": ["파일", "탐색기"],
+    "tags": [
+      "파일",
+      "탐색기"
+    ],
     "featured": false,
     "order": 240
   },
@@ -501,7 +624,10 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["YouTube", "다운로드"],
+    "tags": [
+      "YouTube",
+      "다운로드"
+    ],
     "featured": false,
     "order": 250
   },
@@ -516,14 +642,19 @@
     "category": "파일·미디어",
     "url": "https://torrent.danminlove.com",
     "vercelUrl": "",
-    "altUrls": ["https://qbittorrent.danminlove.com"],
+    "altUrls": [
+      "https://qbittorrent.danminlove.com"
+    ],
     "internalHost": "192.168.0.44",
     "internalPort": 8090,
     "healthPath": "/",
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["토렌트", "다운로드"],
+    "tags": [
+      "토렌트",
+      "다운로드"
+    ],
     "featured": false,
     "order": 260
   },
@@ -538,14 +669,19 @@
     "category": "파일·미디어",
     "url": "https://ariang.danminlove.com",
     "vercelUrl": "",
-    "altUrls": ["https://aria.danminlove.com"],
+    "altUrls": [
+      "https://aria.danminlove.com"
+    ],
     "internalHost": "192.168.0.44",
     "internalPort": 6880,
     "healthPath": "/",
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["Aria2", "다운로드"],
+    "tags": [
+      "Aria2",
+      "다운로드"
+    ],
     "featured": false,
     "order": 270
   },
@@ -567,7 +703,11 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["Plex", "미디어", "스트리밍"],
+    "tags": [
+      "Plex",
+      "미디어",
+      "스트리밍"
+    ],
     "featured": false,
     "order": 280
   },
@@ -589,7 +729,11 @@
     "stackId": 2,
     "github": "",
     "kind": "web",
-    "tags": ["SSO", "2FA", "보안"],
+    "tags": [
+      "SSO",
+      "2FA",
+      "보안"
+    ],
     "featured": false,
     "order": 290
   },
@@ -611,7 +755,10 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["공유기", "네트워크"],
+    "tags": [
+      "공유기",
+      "네트워크"
+    ],
     "featured": false,
     "order": 300
   },
@@ -633,7 +780,11 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["DSM", "DS920+", "NAS"],
+    "tags": [
+      "DSM",
+      "DS920+",
+      "NAS"
+    ],
     "featured": false,
     "order": 310
   },
@@ -655,7 +806,11 @@
     "stackId": null,
     "github": "",
     "kind": "web",
-    "tags": ["Docker", "Portainer", "DS920+"],
+    "tags": [
+      "Docker",
+      "Portainer",
+      "DS920+"
+    ],
     "featured": false,
     "order": 320
   },
@@ -677,7 +832,11 @@
     "stackId": 8,
     "github": "",
     "kind": "web",
-    "tags": ["n8n", "자동화", "워크플로우"],
+    "tags": [
+      "n8n",
+      "자동화",
+      "워크플로우"
+    ],
     "featured": false,
     "order": 330
   },
@@ -699,7 +858,11 @@
     "stackId": 33,
     "github": "",
     "kind": "web",
-    "tags": ["Grafana", "모니터링", "차트"],
+    "tags": [
+      "Grafana",
+      "모니터링",
+      "차트"
+    ],
     "featured": false,
     "order": 340
   },
@@ -721,7 +884,11 @@
     "stackId": 33,
     "github": "",
     "kind": "web",
-    "tags": ["InfluxDB", "DB", "시계열"],
+    "tags": [
+      "InfluxDB",
+      "DB",
+      "시계열"
+    ],
     "featured": false,
     "order": 350
   },
@@ -743,7 +910,11 @@
     "stackId": 11,
     "github": "",
     "kind": "web",
-    "tags": ["Dozzle", "로그", "Docker"],
+    "tags": [
+      "Dozzle",
+      "로그",
+      "Docker"
+    ],
     "featured": false,
     "order": 360
   },
@@ -765,7 +936,12 @@
     "stackId": 12,
     "github": "",
     "kind": "web",
-    "tags": ["Glances", "RAM", "CPU", "모니터링"],
+    "tags": [
+      "Glances",
+      "RAM",
+      "CPU",
+      "모니터링"
+    ],
     "featured": false,
     "order": 370
   },
@@ -787,7 +963,11 @@
     "stackId": 4,
     "github": "",
     "kind": "ondemand",
-    "tags": ["VSCode", "IDE", "On-Demand"],
+    "tags": [
+      "VSCode",
+      "IDE",
+      "On-Demand"
+    ],
     "featured": false,
     "order": 380
   },
@@ -809,8 +989,39 @@
     "stackId": 5,
     "github": "",
     "kind": "ondemand",
-    "tags": ["Jupyter", "Python", "On-Demand"],
+    "tags": [
+      "Jupyter",
+      "Python",
+      "On-Demand"
+    ],
     "featured": false,
     "order": 390
+  },
+  {
+    "id": "synology-photos",
+    "name": "Synology Photos (가족 사진첩)",
+    "subtitle": "Synology Photos",
+    "description": "시놀로지 DS1019+ 공용/개인 사진·영상 뷰어 및 모바일 사진 백업 갤러리",
+    "icon": "🖼️",
+    "nas": "DS1019+",
+    "group": "infra",
+    "category": "파일·미디어",
+    "url": "https://photo.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 2283,
+    "healthPath": "/",
+    "stackId": null,
+    "github": "",
+    "kind": "web",
+    "tags": [
+      "Synology",
+      "Photos",
+      "사진첩",
+      "갤러리"
+    ],
+    "featured": false,
+    "order": 65
   }
 ]
