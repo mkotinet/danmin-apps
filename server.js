@@ -165,9 +165,9 @@ function createAppServer(options = {}) {
   }
 
   function verifyAdmin(req, urlObj) {
-    // 1) Bearer 토큰 검증: 'admin' 역할 또는 '단민러브' 최고관리자
+    // 1) Bearer 토큰 검증: 'admin' 역할 또는 'mvkotinet' / '단민러브' 최고관리자
     const user = getAuthenticatedUser(req, urlObj);
-    if (user && (user.role === 'admin' || user.username === '단민러브')) {
+    if (user && (user.role === 'admin' || user.username === 'mvkotinet' || user.username === '단민러브')) {
       return true;
     }
     // 2) 레거시 X-Admin-Pin 헤더 검증

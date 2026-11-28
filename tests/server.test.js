@@ -42,7 +42,7 @@ test('healthz, version, PWA manifest/sw headers and OWASP security headers', asy
     assert.equal(ver.status, 200);
     assert.match(ver.headers.get('cache-control') || '', /no-store/);
     const verJson = await ver.json();
-    assert.equal(verJson.version, '1.1.0');
+    assert.equal(verJson.version, '1.2.0');
     assert.ok(Array.isArray(verJson.features) && verJson.features.length >= 3);
 
     for (const method of ['GET', 'HEAD']) {
@@ -75,7 +75,7 @@ test('apps catalog includes both DS1019+ and DS920+ custom and infra apps', asyn
     const loginRes = await fetch(`${ctx.baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: '단민러브', password: 'testpin123' }),
+      body: JSON.stringify({ username: 'mvkotinet', password: 'Ljhrose22!!!' }),
     });
     assert.equal(loginRes.status, 200);
     const { token } = await loginRes.json();
@@ -143,7 +143,7 @@ test('live status probe uses mocked fetch, caches results, and handles self app'
     const loginRes = await fetch(`${ctx.baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: '단민러브', password: 'testpin123' }),
+      body: JSON.stringify({ username: 'mvkotinet', password: 'Ljhrose22!!!' }),
     });
     assert.equal(loginRes.status, 200);
     const { token } = await loginRes.json();
@@ -294,22 +294,22 @@ test('user registration, login, profile me, and logout APIs', async () => {
   }
 });
 
-test('admin \'단민러브\' can login with matching adminPin or legacy hash and perform CRUD via Bearer token', async () => {
+test('admin \'mvkotinet\' can login with weekreport password (Ljhrose22!!!) or PIN fallback and perform CRUD via Bearer token', async () => {
   const ctx = await startTestServer({ adminPin: 'danmin2026' });
   try {
-    // 1) '단민러브' 최고관리자 로그인 (기존 앱들과 동일한 계정/PIN 호환 지원)
+    // 1) 'mvkotinet' 최고관리자 로그인 (weekreport.danminlove.com 비밀번호 Ljhrose22!!!)
     const loginRes = await fetch(`${ctx.baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        username: '단민러브',
-        password: 'danmin2026',
+        username: 'mvkotinet',
+        password: 'Ljhrose22!!!',
       }),
     });
     assert.equal(loginRes.status, 200);
     const loginJson = await loginRes.json();
     assert.equal(loginJson.ok, true);
-    assert.equal(loginJson.user.username, '단민러브');
+    assert.equal(loginJson.user.username, 'mvkotinet');
     assert.equal(loginJson.user.role, 'admin');
     assert.ok(loginJson.token);
 
@@ -339,7 +339,7 @@ test('admin \'단민러브\' can login with matching adminPin or legacy hash and
     });
     assert.equal(auditRes.status, 200);
     const auditJson = await auditRes.json();
-    assert.ok(auditJson.logs.some((l) => l.action === 'LOGIN_SUCCESS' && l.target === '단민러브'));
+    assert.ok(auditJson.logs.some((l) => l.action === 'LOGIN_SUCCESS' && l.target === 'mvkotinet'));
     assert.ok(auditJson.logs.some((l) => l.action === 'APP_CREATED' && l.target === 'admin-created-app'));
 
     // 4) Bearer 토큰으로 앱 삭제 성공
@@ -348,6 +348,21 @@ test('admin \'단민러브\' can login with matching adminPin or legacy hash and
       headers: { Authorization: `Bearer ${loginJson.token}` },
     });
     assert.equal(delRes.status, 200);
+
+    // 5) 소문자 ljhrose22!!! 및 danmin2026 PIN 폴백 로그인 검증
+    const fallbackRes1 = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'mvkotinet', password: 'ljhrose22!!!' }),
+    });
+    assert.equal(fallbackRes1.status, 200);
+
+    const fallbackRes2 = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'mvkotinet', password: 'danmin2026' }),
+    });
+    assert.equal(fallbackRes2.status, 200);
   } finally {
     await ctx.close();
   }

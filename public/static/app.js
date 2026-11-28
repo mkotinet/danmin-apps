@@ -199,7 +199,7 @@
       if (gate) gate.classList.add('hidden');
       if (topbar) topbar.classList.remove('hidden');
       if (stage) stage.classList.remove('hidden');
-      const isAdmin = state.currentUser.role === 'admin' || state.currentUser.username === '단민러브';
+      const isAdmin = state.currentUser.role === 'admin' || state.currentUser.username === 'mvkotinet' || state.currentUser.username === '단민러브';
       if (avatar) avatar.textContent = state.currentUser.avatar || (isAdmin ? '👑' : '👤');
       if (name) {
         name.textContent = `${state.currentUser.nickname || state.currentUser.username}${isAdmin ? ' (관리자)' : ''}`;
@@ -267,7 +267,7 @@
       localStorage.setItem('danmin_auth_token', data.token);
       localStorage.setItem('danmin_auth_user', JSON.stringify(data.user));
       updateAuthUI();
-      const isAdmin = data.user.role === 'admin' || data.user.username === '단민러브';
+      const isAdmin = data.user.role === 'admin' || data.user.username === 'mvkotinet' || data.user.username === '단민러브';
       showToast(`🎉 ${isAdmin ? '👑 최고관리자' : '👋'} ${data.user.nickname || data.user.username}님, 환영합니다!`);
       await loadApps();
       loadStatuses({ force: false });
@@ -832,12 +832,12 @@
   }
 
   function openEditorModal(app = null) {
-    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === '단민러브';
+    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === 'mvkotinet' || state.currentUser?.username === '단민러브';
     $('editorTitle').textContent = app ? `앱 수정 — ${app.name}` : '새 앱 주소 등록';
     $('editId').value = app ? app.id : '';
     $('editPin').value = isAdmin ? 'ADMIN_SESSION' : (sessionStorage.getItem('danmin_admin_pin') || '');
     if (isAdmin) {
-      $('editPin').placeholder = '최고관리자("단민러브") 세션으로 자동 인증됨';
+      $('editPin').placeholder = '최고관리자("mvkotinet") 세션으로 자동 인증됨';
       $('editPin').removeAttribute('required');
     } else {
       $('editPin').placeholder = '관리자 PIN 입력 (또는 로그인)';
@@ -864,7 +864,7 @@
 
   async function submitEditor(e) {
     e.preventDefault();
-    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === '단민러브';
+    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === 'mvkotinet' || state.currentUser?.username === '단민러브';
     const pin = $('editPin').value.trim();
     if (!isAdmin && (!pin || pin === 'ADMIN_SESSION')) {
       showToast('⚠️ 관리자 로그인 또는 PIN을 입력해 주세요.');
@@ -916,7 +916,7 @@
 
   async function deleteEditingApp() {
     const id = $('editId').value.trim();
-    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === '단민러브';
+    const isAdmin = state.currentUser?.role === 'admin' || state.currentUser?.username === 'mvkotinet' || state.currentUser?.username === '단민러브';
     const pin = $('editPin').value.trim();
     if (!isAdmin && (!pin || pin === 'ADMIN_SESSION')) {
       showToast('⚠️ 삭제하려면 관리자 로그인 또는 PIN이 필요합니다.');
