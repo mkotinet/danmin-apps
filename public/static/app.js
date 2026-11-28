@@ -186,17 +186,19 @@
     btn.textContent = shouldFold ? '상세 필터 ▾' : '상세 필터 ▴';
   }
 
-  // 3-1) Authentication & Session Management (Rule 9 Persistent Auth)
+  // 3-1) Authentication & Strict Session Gate (weekreport.danminlove.com Concept)
   function updateAuthUI() {
-    const btnOpen = $('btnOpenAuth');
-    const badge = $('userProfileBadge');
+    const isAuth = Boolean(state.currentUser);
+    const gate = $('authGateContainer');
+    const topbar = $('topbar');
+    const stage = $('mainStage');
     const avatar = $('headerUserAvatar');
     const name = $('headerUserName');
-    if (!btnOpen || !badge) return;
 
-    if (state.currentUser) {
-      btnOpen.classList.add('hidden');
-      badge.classList.remove('hidden');
+    if (isAuth) {
+      if (gate) gate.classList.add('hidden');
+      if (topbar) topbar.classList.remove('hidden');
+      if (stage) stage.classList.remove('hidden');
       const isAdmin = state.currentUser.role === 'admin' || state.currentUser.username === '단민러브';
       if (avatar) avatar.textContent = state.currentUser.avatar || (isAdmin ? '👑' : '👤');
       if (name) {
@@ -204,8 +206,11 @@
         name.title = `접속 계정: ${state.currentUser.username} (${state.currentUser.role || 'user'})`;
       }
     } else {
-      btnOpen.classList.remove('hidden');
-      badge.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
+      if (topbar) topbar.classList.add('hidden');
+      if (stage) stage.classList.add('hidden');
+      const container = $('appsContainer');
+      if (container) container.innerHTML = '';
     }
   }
 
@@ -238,8 +243,8 @@
   }
 
   async function loginUser(username, password) {
-    const errBox = $('loginErrorMsg');
-    const btnSubmit = $('btnLoginSubmit');
+    const errBox = $('gateLoginErrorMsg');
+    const btnSubmit = $('btnGateLoginSubmit');
     if (errBox) errBox.classList.add('hidden');
     if (btnSubmit) btnSubmit.disabled = true;
 
@@ -262,9 +267,10 @@
       localStorage.setItem('danmin_auth_token', data.token);
       localStorage.setItem('danmin_auth_user', JSON.stringify(data.user));
       updateAuthUI();
-      closeModal('modalAuth');
       const isAdmin = data.user.role === 'admin' || data.user.username === '단민러브';
-      showToast(`🎉 ${isAdmin ? '👑 최고관리자' : '👋'} ${data.user.nickname || data.user.username}님, 로그인되었습니다!`);
+      showToast(`🎉 ${isAdmin ? '👑 최고관리자' : '👋'} ${data.user.nickname || data.user.username}님, 환영합니다!`);
+      await loadApps();
+      loadStatuses({ force: false });
       return true;
     } catch (err) {
       if (errBox) {
@@ -278,8 +284,8 @@
   }
 
   async function registerUser(payload) {
-    const errBox = $('regErrorMsg');
-    const btnSubmit = $('btnRegisterSubmit');
+    const errBox = $('gateRegErrorMsg');
+    const btnSubmit = $('btnGateRegisterSubmit');
     if (errBox) errBox.classList.add('hidden');
     if (btnSubmit) btnSubmit.disabled = true;
 
@@ -302,8 +308,9 @@
       localStorage.setItem('danmin_auth_token', data.token);
       localStorage.setItem('danmin_auth_user', JSON.stringify(data.user));
       updateAuthUI();
-      closeModal('modalAuth');
-      showToast(`🎉 회원가입 및 로그인이 완료되었습니다: ${data.user.nickname || data.user.username}님 환영합니다!`);
+      showToast(`🎉 회원가입 및 접속 완료: ${data.user.nickname || data.user.username}님 환영합니다!`);
+      await loadApps();
+      loadStatuses({ force: false });
       return true;
     } catch (err) {
       if (errBox) {
@@ -685,10 +692,18 @@
         : `<div class="cards-grid">${filtered.map(renderCardHtml).join('')}</div>`;
   }
 
-  // 5) Data Loading & Live Health Monitor
+  // 5) Data Loading & Live Health Monitor (Protected by Auth Token)
   async function loadApps() {
+    if (!state.currentUser || !state.token) return;
     try {
-      const res = await fetch('/api/apps', { cache: 'no-store' });
+      const res = await fetch('/api/apps', {
+        headers: { Authorization: `Bearer ${state.token}` },
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        logoutUser(false);
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.apps = Array.isArray(data.apps) ? data.apps : [];
@@ -702,13 +717,21 @@
   }
 
   async function loadStatuses({ force = false } = {}) {
+    if (!state.currentUser || !state.token) return;
     if (state.loadingStatus) return;
     state.loadingStatus = true;
     const btn = $('btnRefreshStatus');
     if (btn) btn.disabled = true;
     try {
       const url = force ? `/api/status?force=1&_t=${Date.now()}` : `/api/status?_t=${Date.now()}`;
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${state.token}` },
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        logoutUser(false);
+        return;
+      }
       if (!res.ok) {
         if (res.status === 429) showToast('⏳ 잠시 후 다시 상태 갱신을 시도해 주세요.');
         return;
@@ -1160,37 +1183,40 @@
     $('btnRefreshStatus')?.addEventListener('click', () => loadStatuses({ force: true }));
     $('btnAddApp')?.addEventListener('click', () => openEditorModal(null));
 
-    // Auth Controls
-    $('btnOpenAuth')?.addEventListener('click', () => {
-      $('loginErrorMsg')?.classList.add('hidden');
-      $('regErrorMsg')?.classList.add('hidden');
-      openModal('modalAuth');
+    // Auth Gate Controls (weekreport.danminlove.com Concept)
+    $('tabGateLogin')?.addEventListener('click', () => {
+      $('tabGateLogin')?.classList.add('active');
+      $('tabGateRegister')?.classList.remove('active');
+      $('tabGateLogin')?.setAttribute('aria-selected', 'true');
+      $('tabGateRegister')?.setAttribute('aria-selected', 'false');
+      $('formGateLogin')?.classList.remove('hidden');
+      $('formGateRegister')?.classList.add('hidden');
     });
-    $('tabAuthLogin')?.addEventListener('click', () => {
-      $('tabAuthLogin')?.classList.add('active');
-      $('tabAuthRegister')?.classList.remove('active');
-      $('formLogin')?.classList.remove('hidden');
-      $('formRegister')?.classList.add('hidden');
+    $('tabGateRegister')?.addEventListener('click', () => {
+      $('tabGateRegister')?.classList.add('active');
+      $('tabGateLogin')?.classList.remove('active');
+      $('tabGateRegister')?.setAttribute('aria-selected', 'true');
+      $('tabGateLogin')?.setAttribute('aria-selected', 'false');
+      $('formGateRegister')?.classList.remove('hidden');
+      $('formGateLogin')?.classList.add('hidden');
     });
-    $('tabAuthRegister')?.addEventListener('click', () => {
-      $('tabAuthRegister')?.classList.add('active');
-      $('tabAuthLogin')?.classList.remove('active');
-      $('formRegister')?.classList.remove('hidden');
-      $('formLogin')?.classList.add('hidden');
-    });
-    $('formLogin')?.addEventListener('submit', async (e) => {
+    $('formGateLogin')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const u = $('loginUsername').value.trim();
-      const p = $('loginPassword').value;
+      const u = $('gateLoginUsername').value.trim();
+      const p = $('gateLoginPassword').value;
       await loginUser(u, p);
     });
-    $('formRegister')?.addEventListener('submit', async (e) => {
+    $('formGateRegister')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const u = $('regUsername').value.trim();
-      const p = $('regPassword').value;
-      const nick = $('regNickname').value.trim();
-      const avatar = $('regAvatar').value;
+      const u = $('gateRegUsername').value.trim();
+      const p = $('gateRegPassword').value;
+      const nick = $('gateRegNickname').value.trim();
+      const avatar = $('gateRegAvatar').value;
       await registerUser({ username: u, password: p, nickname: nick, avatar });
+    });
+    $('btnGateTheme')?.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
     });
     $('btnLogout')?.addEventListener('click', () => logoutUser(true));
 
@@ -1358,9 +1384,15 @@
     bindEvents();
     registerServiceWorker();
 
-    await loadApps();
-    loadStatuses({ force: false });
-    checkCurrentUser();
+    if (state.token) {
+      await checkCurrentUser();
+      if (state.currentUser) {
+        await loadApps();
+        loadStatuses({ force: false });
+      }
+    } else {
+      updateAuthUI();
+    }
 
     setTimeout(checkAppVersionUpdate, 1200);
     setTimeout(checkWhatsNewPopup, 700);

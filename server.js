@@ -262,8 +262,14 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // 3) Apps Catalog API
+      // 3) Apps Catalog API (Protected Gate: Login or Admin Required)
       if (pathname === '/api/apps' && method === 'GET') {
+        const user = getAuthenticatedUser(req, urlObj);
+        const hasPin = Boolean(adminPin) && timingSafeCompare(req.headers['x-admin-pin'] || '', adminPin);
+        if (!user && !hasPin) {
+          sendJson(res, 401, { error: '로그인이 필요한 비공개 서비스입니다. 먼저 로그인해 주세요.' });
+          return;
+        }
         const apps = store.listApps();
         sendJson(res, 200, {
           kst: getKstNowString(),
@@ -281,8 +287,14 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // 4) Live Status Probe API
+      // 4) Live Status Probe API (Protected Gate: Login or Admin Required)
       if (pathname === '/api/status' && method === 'GET') {
+        const user = getAuthenticatedUser(req, urlObj);
+        const hasPin = Boolean(adminPin) && timingSafeCompare(req.headers['x-admin-pin'] || '', adminPin);
+        if (!user && !hasPin) {
+          sendJson(res, 401, { error: '로그인이 필요한 비공개 서비스입니다. 먼저 로그인해 주세요.' });
+          return;
+        }
         const force = urlObj.searchParams.get('force') === '1';
         if (force && !forceProbeLimiter.allow(ip)) {
           sendJson(res, 429, { error: '상태 새로고침 요청이 너무 많습니다. 잠시 후 다시 시도하세요.' });

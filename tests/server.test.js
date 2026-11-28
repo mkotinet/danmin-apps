@@ -67,7 +67,22 @@ test('healthz, version, PWA manifest/sw headers and OWASP security headers', asy
 test('apps catalog includes both DS1019+ and DS920+ custom and infra apps', async () => {
   const ctx = await startTestServer();
   try {
-    const res = await fetch(`${ctx.baseUrl}/api/apps`);
+    // 1) Unauthenticated request to /api/apps is denied with 401
+    const unauth = await fetch(`${ctx.baseUrl}/api/apps`);
+    assert.equal(unauth.status, 401);
+
+    // 2) Authenticated request returns apps catalog
+    const loginRes = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: '단민러브', password: 'testpin123' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const { token } = await loginRes.json();
+
+    const res = await fetch(`${ctx.baseUrl}/api/apps`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.ok(data.summary.ds1019 >= 15);
@@ -121,7 +136,21 @@ test('live status probe uses mocked fetch, caches results, and handles self app'
 
   const ctx = await startTestServer({ fetchImpl: mockFetch });
   try {
-    const r1 = await fetch(`${ctx.baseUrl}/api/status`);
+    // 1) Unauthenticated request to /api/status is denied with 401
+    const unauth = await fetch(`${ctx.baseUrl}/api/status`);
+    assert.equal(unauth.status, 401);
+
+    const loginRes = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: '단민러브', password: 'testpin123' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const { token } = await loginRes.json();
+
+    const r1 = await fetch(`${ctx.baseUrl}/api/status`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     assert.equal(r1.status, 200);
     const d1 = await r1.json();
     assert.equal(d1.statuses['danmin-apps'].via, 'self');
@@ -130,7 +159,9 @@ test('live status probe uses mocked fetch, caches results, and handles self app'
     assert.equal(d1.statuses['pid-analyzer'].status, 'offline');
 
     const callsAfterFirst = probeCalls;
-    const r2 = await fetch(`${ctx.baseUrl}/api/status`);
+    const r2 = await fetch(`${ctx.baseUrl}/api/status`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     assert.equal(r2.status, 200);
     assert.equal(probeCalls, callsAfterFirst, 'Cached response should not re-probe');
   } finally {
