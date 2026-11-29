@@ -283,15 +283,15 @@
     "id": "synology-photos",
     "name": "Synology Photos (가족 사진첩)",
     "subtitle": "Synology Photos (DSM)",
-    "description": "시놀로지 DS1019+ 공용/개인 사진·영상 뷰어 및 모바일 사진 백업 갤러리 (DSM 앱 직통)",
+    "description": "시놀로지 DS1019+ 공용/개인 사진·영상 뷰어 및 모바일 사진 백업 갤러리 (photo.danminlove.com 복구 완료)",
     "icon": "🖼️",
     "nas": "DS1019+",
     "group": "infra",
     "category": "가족·생활",
-    "url": "https://dsm.danminlove.com/?launchApp=SYNO.Foto.AppInstance",
+    "url": "https://photo.danminlove.com/?launchApp=SYNO.Foto.AppInstance",
     "vercelUrl": "",
     "altUrls": [
-      "https://photo.danminlove.com"
+      "https://dsm.danminlove.com/?launchApp=SYNO.Foto.AppInstance"
     ],
     "internalHost": "192.168.0.44",
     "internalPort": 5000,
@@ -513,15 +513,15 @@
     "id": "lotto-api",
     "name": "로또 분석 API",
     "subtitle": "Lotto FastAPI (Swagger)",
-    "description": "로또 당첨번호 조회·통계 분석 및 번호 생성 FastAPI 서비스 (내부 :8090/docs 정상 · NPM 포트 8502➔8090 점검 필요)",
+    "description": "로또 당첨번호 조회·통계 분석 및 번호 생성 FastAPI Swagger 서비스 (NPM :8090 연동 복구 완료)",
     "icon": "🍀",
     "nas": "DS920+",
     "group": "custom",
     "category": "포털·정보·API",
-    "url": "http://192.168.0.96:8090/docs",
+    "url": "https://lotto.danminlove.com/docs",
     "vercelUrl": "",
     "altUrls": [
-      "https://lotto.danminlove.com"
+      "http://192.168.0.96:8090/docs"
     ],
     "internalHost": "192.168.0.96",
     "internalPort": 8090,
