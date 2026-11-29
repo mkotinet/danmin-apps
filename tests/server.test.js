@@ -42,7 +42,7 @@ test('healthz, version, PWA manifest/sw headers and OWASP security headers', asy
     assert.equal(ver.status, 200);
     assert.match(ver.headers.get('cache-control') || '', /no-store/);
     const verJson = await ver.json();
-    assert.equal(verJson.version, '1.3.0');
+    assert.equal(verJson.version, '1.3.1');
     assert.ok(Array.isArray(verJson.features) && verJson.features.length >= 3);
 
     for (const method of ['GET', 'HEAD']) {
@@ -408,12 +408,17 @@ test('PWA version consistency and 8-category active catalog integrity', () => {
     'spec-sync-worker',
     'drawing-sync-worker',
     'aria2-pro-1019',
+    'mitmproxy-920',
+  ]) {
+    assert.ok(ids.has(activeId), `Missing synced active container ${activeId}`);
+  }
+  for (const deletedId of [
     'bazarr-1019',
     'flaresolverr-1019',
     'homepage-sync-1019',
-    'mitmproxy-920',
     'gluetun-920',
+    'kax-hub',
   ]) {
-    assert.ok(ids.has(activeId), `Missing synced active container ${activeId}`);
+    assert.equal(ids.has(deletedId), false, `Deleted app ${deletedId} should not remain in seed`);
   }
 });

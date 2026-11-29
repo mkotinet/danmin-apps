@@ -423,35 +423,6 @@
     "order": 85
   },
   {
-    "id": "kax-hub",
-    "name": "KakaoTalk AX Hub",
-    "subtitle": "DS1019+ 하이브리드 카카오톡 관제",
-    "description": "로컬 Mac/Windows kax 브리지(WSS)·승인 대기열·원격 MCP·DS920+ n8n 시너지 PWA 관제 허브",
-    "icon": "💬",
-    "nas": "DS1019+",
-    "group": "custom",
-    "category": "포털·정보·API",
-    "url": "https://kax.danminlove.com",
-    "vercelUrl": "",
-    "altUrls": [],
-    "internalHost": "192.168.0.44",
-    "internalPort": 8097,
-    "healthPath": "/api/healthz",
-    "stackId": 29,
-    "github": "https://github.com/mkotinet/kakaotalk-ax",
-    "kind": "web",
-    "tags": [
-      "카카오톡",
-      "AX",
-      "MCP",
-      "n8n",
-      "PWA",
-      "WSS"
-    ],
-    "featured": true,
-    "order": 88
-  },
-  {
     "id": "automation-dashboard",
     "name": "업무 자동화 대시보드",
     "subtitle": "Min Kim Workspace",
@@ -750,32 +721,6 @@
     "order": 260
   },
   {
-    "id": "bazarr-1019",
-    "name": "Bazarr 자막 관리",
-    "subtitle": "Bazarr (⚠️ DB 손상 · 정리검토)",
-    "description": "Sonarr/Radarr 연동 자막 자동 관리기 — 현재 SQLite DB 손상(502) 및 연동 Sonarr 부재로 삭제 권장 대상",
-    "icon": "💬",
-    "nas": "DS1019+",
-    "group": "infra",
-    "category": "파일·미디어·다운로드",
-    "url": "https://bazarr.danminlove.com",
-    "vercelUrl": "",
-    "altUrls": [],
-    "internalHost": "192.168.0.44",
-    "internalPort": 6767,
-    "healthPath": "/",
-    "stackId": null,
-    "github": "https://github.com/mkotinet/d1019-portainer",
-    "kind": "web",
-    "tags": [
-      "자막",
-      "미디어",
-      "DB손상-정리검토"
-    ],
-    "featured": false,
-    "order": 265
-  },
-  {
     "id": "n8n-920",
     "name": "n8n 워크플로우",
     "subtitle": "자동화 파이프라인 엔진",
@@ -907,32 +852,6 @@
     "order": 350
   },
   {
-    "id": "homepage-sync-1019",
-    "name": "Homepage Git 동기화 데몬",
-    "subtitle": "homepage_sync (⚠️ 정리추천)",
-    "description": "중지된 구형 Homepage 대시보드의 설정을 3분마다 GitHub에서 무한 클론 중인 고아 데몬 (Stack #4 삭제 권장)",
-    "icon": "♻️",
-    "nas": "DS1019+",
-    "group": "infra",
-    "category": "자동화·모니터링",
-    "url": "https://home.danminlove.com",
-    "vercelUrl": "",
-    "altUrls": [],
-    "internalHost": "",
-    "internalPort": null,
-    "healthPath": "/",
-    "stackId": 4,
-    "github": "https://github.com/mkotinet/d1019-portainer",
-    "kind": "daemon",
-    "tags": [
-      "Homepage",
-      "동기화",
-      "정리추천"
-    ],
-    "featured": false,
-    "order": 355
-  },
-  {
     "id": "npm-1019",
     "name": "Nginx Proxy Manager",
     "subtitle": "리버스 프록시 & SSL",
@@ -1010,32 +929,6 @@
     "order": 430
   },
   {
-    "id": "flaresolverr-1019",
-    "name": "FlareSolverr 프록시",
-    "subtitle": "Cloudflare Bypass (⚠️ 정리추천)",
-    "description": "구 kavita_mylar3용 프록시 서버 (2026-08 이후 미사용 · RAM 1GB 할당 중으로 삭제 권장 대상)",
-    "icon": "🔥",
-    "nas": "DS1019+",
-    "group": "infra",
-    "category": "네트워크·보안·프록시",
-    "url": "http://192.168.0.44:8191",
-    "vercelUrl": "",
-    "altUrls": [],
-    "internalHost": "192.168.0.44",
-    "internalPort": 8191,
-    "healthPath": "/",
-    "stackId": null,
-    "github": "",
-    "kind": "api",
-    "tags": [
-      "프록시",
-      "Cloudflare",
-      "정리추천"
-    ],
-    "featured": false,
-    "order": 440
-  },
-  {
     "id": "mitmproxy-920",
     "name": "mitmproxy 웹 콘솔",
     "subtitle": "HTTP/HTTPS 트래픽 분석 (⚠️ 정리검토)",
@@ -1060,32 +953,6 @@
     ],
     "featured": false,
     "order": 450
-  },
-  {
-    "id": "gluetun-920",
-    "name": "Gluetun VPN 게이트웨이",
-    "subtitle": "OpenVPN Tunnel (⚠️ 정리추천)",
-    "description": "달달티비/티비위키용 OpenVPN(싱가포르) 게이트웨이 — 연동 미러 컨테이너가 모두 중지되어 삭제/중지 권장",
-    "icon": "🌐",
-    "nas": "DS920+",
-    "group": "infra",
-    "category": "네트워크·보안·프록시",
-    "url": "http://192.168.0.96:18080",
-    "vercelUrl": "",
-    "altUrls": [],
-    "internalHost": "",
-    "internalPort": null,
-    "healthPath": "/",
-    "stackId": 48,
-    "github": "",
-    "kind": "daemon",
-    "tags": [
-      "VPN",
-      "OpenVPN",
-      "정리추천"
-    ],
-    "featured": false,
-    "order": 460
   },
   {
     "id": "dsm-1019",

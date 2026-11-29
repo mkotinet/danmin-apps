@@ -1,25 +1,25 @@
 {
-  "version": "1.3.0",
-  "build": "20261129-01",
-  "released_at": "2026-11-29 16:40 KST",
+  "version": "1.3.1",
+  "build": "20261129-02",
+  "released_at": "2026-11-29 17:00 KST",
   "name": "단민 앱 포털 (Danmin Apps Hub)",
-  "title": "단민 앱 포털 v1.3.0 — DS1019+ · DS920+ 활성 앱 100% 전수 동기화 및 8대 카테고리 통합 정리",
-  "releaseNotes": "DS1019+ 및 DS920+ Portainer의 모든 활성 컨테이너 38종(총 46개 항목)을 100% 반영하고, 13개 분산 카테고리를 8대 표준 카테고리로 정비하였으며, Synology Photos·Lotto API·Zocbo API·Aria2 Pro 헬스체크 오탐을 해소했습니다.",
+  "title": "단민 앱 포털 v1.3.1 — 불필요 1순위 앱·KakaoTalk AX Hub 정리 및 장애 0건 달성",
+  "releaseNotes": "DS1019+/DS920+ 1순위 불필요 컨테이너(Homepage·Bazarr·FlareSolverr·Gluetun) 및 KakaoTalk AX Hub를 Portainer·NPM·포털에서 일괄 삭제하여 활성 서비스 장애 0건(온라인 35 · 데몬 3 · On-Demand 3, 총 41종)을 달성했습니다.",
   "features": [
     {
-      "icon": "🐳",
-      "title": "DS1019+ · DS920+ 활성 컨테이너 100% 전수 반영 (총 46종)",
-      "desc": "누락되었던 시방서/도면 동기화 워커, Aria2 Pro, Bazarr, FlareSolverr, mitmproxy, Gluetun VPN, Homepage 동기화 데몬 등 활성 컨테이너 8종을 전원 등록하고 정리 검토 배지를 표시했습니다."
+      "icon": "🧹",
+      "title": "불필요 1순위 앱 4종 + KakaoTalk AX Hub 일괄 정리",
+      "desc": "Homepage(및 동기화 데몬), DB 손상 Bazarr, 1GB 유휴 FlareSolverr, 미사용 Gluetun VPN, KakaoTalk AX Hub를 Portainer와 NPM에서 깔끔하게 제거했습니다."
     },
     {
-      "icon": "🗂️",
-      "title": "8대 표준 카테고리 통합 정렬 및 편집 자동완성",
-      "desc": "엔지니어링 · 가족·생활 · 학습·법률 · 포털·정보·API · 파일·미디어·다운로드 · 자동화·모니터링 · 네트워크·보안·프록시 · NAS 관리·개발 8대 카테고리로 칩과 섹션 순서를 1:1 통일했습니다."
+      "icon": "✅",
+      "title": "전 활성 서비스 장애 0건 달성 (총 41종)",
+      "desc": "포털 내 실행 중인 모든 웹/API 35종 온라인 및 순수 데몬 3종 정상 가동을 검증했으며, 중지 상태 On-Demand 3종만 깔끔하게 구분 표시됩니다."
     },
     {
-      "icon": "🩺",
-      "title": "실시간 헬스체크 정확도 개선 및 PWA 캐시 동기화",
-      "desc": "Synology Photos(DSM 직통)·Lotto API(/docs)·Zocbo API(/api/stop)·Aria2 RPC(400 정상 판정)·순수 데몬 워커의 상태 오탐을 수정하고 PWA 버전을 v1.3.0으로 일원화했습니다."
+      "icon": "🔐",
+      "title": "NPM 프록시 호스트 37개 최적화 완료",
+      "desc": "lotto·photo 포트 복구 및 총 14건의 유령 프록시 호스트 정리를 완료하여 리버스 프록시 라우팅을 깔끔하게 유지합니다."
     }
   ]
 }
