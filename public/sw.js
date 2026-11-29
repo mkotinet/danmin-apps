@@ -1,9 +1,9 @@
-const CACHE_VERSION = '1.3.1';
+const CACHE_VERSION = '1.3.2';
 const CACHE_NAME = `danmin-apps-v${CACHE_VERSION}`;
 const APP_SHELL = [
   '/',
-  '/static/style.css?v=1.3.1',
-  '/static/app.js?v=1.3.1',
+  '/static/style.css?v=1.3.2',
+  '/static/app.js?v=1.3.2',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
   '/static/icons/apple-touch-icon.png',

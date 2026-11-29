@@ -852,6 +852,34 @@
     "order": 350
   },
   {
+    "id": "nsm-recovery-hub",
+    "name": "NSM 랜섬웨어 복구 허브",
+    "subtitle": "NSM Recovery Hub (NAS + GDrive)",
+    "description": "제미나이 카본 포렌식 기반 DS1019+ NAS 및 Google Drive(plex001 개인/공유드라이브) .nsm 자동 스캔·5대 엔진 복구·검증·원본 승격 대시보드",
+    "icon": "🔓",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "네트워크·보안·프록시",
+    "url": "https://recover.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8099,
+    "healthPath": "/api/healthz",
+    "stackId": 54,
+    "github": "https://github.com/mkotinet/synology-nsm-ransomware-recovery",
+    "kind": "web",
+    "tags": [
+      "NSM복구",
+      "랜섬웨어",
+      "카본엔진",
+      "GoogleDrive",
+      "DS1019+"
+    ],
+    "featured": true,
+    "order": 405
+  },
+  {
     "id": "npm-1019",
     "name": "Nginx Proxy Manager",
     "subtitle": "리버스 프록시 & SSL",

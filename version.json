@@ -1,25 +1,25 @@
 {
-  "version": "1.3.1",
-  "build": "20261129-02",
-  "released_at": "2026-11-29 17:00 KST",
+  "version": "1.3.2",
+  "build": "20261129-03",
+  "released_at": "2026-11-29 22:06 KST",
   "name": "단민 앱 포털 (Danmin Apps Hub)",
-  "title": "단민 앱 포털 v1.3.1 — 불필요 1순위 앱·KakaoTalk AX Hub 정리 및 장애 0건 달성",
-  "releaseNotes": "DS1019+/DS920+ 1순위 불필요 컨테이너(Homepage·Bazarr·FlareSolverr·Gluetun) 및 KakaoTalk AX Hub를 Portainer·NPM·포털에서 일괄 삭제하여 활성 서비스 장애 0건(온라인 35 · 데몬 3 · On-Demand 3, 총 41종)을 달성했습니다.",
+  "title": "단민 앱 포털 v1.3.2 — NSM 랜섬웨어 복구 허브 (recover.danminlove.com) 공식 등록",
+  "releaseNotes": "DS1019+ NAS 및 Google Drive(plex001) 통합 NSM 랜섬웨어 자동 복구 웹앱 'NSM 랜섬웨어 복구 허브'(https://recover.danminlove.com, Stack #54, 포트 8099)를 포털 카탈로그(총 42종) 및 실시간 헬스체크에 반영했습니다.",
   "features": [
     {
-      "icon": "🧹",
-      "title": "불필요 1순위 앱 4종 + KakaoTalk AX Hub 일괄 정리",
-      "desc": "Homepage(및 동기화 데몬), DB 손상 Bazarr, 1GB 유휴 FlareSolverr, 미사용 Gluetun VPN, KakaoTalk AX Hub를 Portainer와 NPM에서 깔끔하게 제거했습니다."
+      "icon": "🔓",
+      "title": "NSM 랜섬웨어 복구 허브 신규 등록 (recover.danminlove.com)",
+      "desc": "제미나이 카본 5대 복구 엔진 기반 NAS·Google Drive 자동 스캔/복구/검증/원본 승격 대시보드를 네트워크·보안·프록시 카테고리 및 직접 개발 앱에 연동했습니다."
     },
     {
       "icon": "✅",
-      "title": "전 활성 서비스 장애 0건 달성 (총 41종)",
-      "desc": "포털 내 실행 중인 모든 웹/API 35종 온라인 및 순수 데몬 3종 정상 가동을 검증했으며, 중지 상태 On-Demand 3종만 깔끔하게 구분 표시됩니다."
+      "title": "전 활성 서비스 장애 0건 유지 (총 42종)",
+      "desc": "신규 등록된 NSM Recovery Hub(/api/healthz)를 포함한 포털 전체 활성 웹/API 36종 온라인 실시간 헬스 프로브 정상 동작을 검증했습니다."
     },
     {
       "icon": "🔐",
-      "title": "NPM 프록시 호스트 37개 최적화 완료",
-      "desc": "lotto·photo 포트 복구 및 총 14건의 유령 프록시 호스트 정리를 완료하여 리버스 프록시 라우팅을 깔끔하게 유지합니다."
+      "title": "NPM 프록시 호스트 38개 공인 SSL 연동 완료",
+      "desc": "recover.danminlove.com(Cert #19, Host #53) 공식 Let's Encrypt TLSv1.3 / HTTP/2 라우팅이 단민 앱 포털과 완벽히 동기화되었습니다."
     }
   ]
 }
