@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="app-version" content="1.1.0">
+  <meta name="app-version" content="1.3.0">
   <meta name="theme-color" content="#0b0f17">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=1.1.0">
+  <link rel="stylesheet" href="/static/style.css?v=1.3.0">
 </head>
 <body>
   <!-- 0) 비로그인 전용 단독 인증 게이트웨이 화면 (weekreport.danminlove.com 컨셉) -->
@@ -210,10 +210,6 @@
             <div class="quick-toggles">
               <button type="button" class="chip-btn" id="btnFilterOnline" data-active="false">🟢 온라인만</button>
               <button type="button" class="chip-btn" id="btnFilterVercel" data-active="false">🏢 Vercel 사내망</button>
-              <label class="toggle-pill mobile-only">
-                <input type="checkbox" id="chkGroupByNasMobile" checked>
-                <span>NAS별 구분</span>
-              </label>
             </div>
           </div>
         </div>
@@ -343,7 +339,17 @@
         <div class="field-row">
           <label class="field">
             <span>카테고리</span>
-            <input type="text" id="editCategory" value="엔지니어링" maxlength="40">
+            <input type="text" id="editCategory" list="categorySuggestions" value="엔지니어링" maxlength="40">
+            <datalist id="categorySuggestions">
+              <option value="엔지니어링"></option>
+              <option value="가족·생활"></option>
+              <option value="학습·법률"></option>
+              <option value="포털·정보·API"></option>
+              <option value="파일·미디어·다운로드"></option>
+              <option value="자동화·모니터링"></option>
+              <option value="네트워크·보안·프록시"></option>
+              <option value="NAS 관리·개발"></option>
+            </datalist>
           </label>
           <label class="field">
             <span>유형</span>
@@ -470,6 +476,6 @@
     </div>
   </dialog>
 
-  <script src="/static/app.js?v=1.1.0" defer></script>
+  <script src="/static/app.js?v=1.3.0" defer></script>
 </body>
 </html>

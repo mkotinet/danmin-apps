@@ -42,7 +42,7 @@ test('healthz, version, PWA manifest/sw headers and OWASP security headers', asy
     assert.equal(ver.status, 200);
     assert.match(ver.headers.get('cache-control') || '', /no-store/);
     const verJson = await ver.json();
-    assert.equal(verJson.version, '1.2.0');
+    assert.equal(verJson.version, '1.3.0');
     assert.ok(Array.isArray(verJson.features) && verJson.features.length >= 3);
 
     for (const method of ['GET', 'HEAD']) {
@@ -131,6 +131,9 @@ test('live status probe uses mocked fetch, caches results, and handles self app'
     if (String(url).includes(':8501')) {
       return { status: 502, body: { cancel: async () => {} } };
     }
+    if (String(url).includes(':6800/jsonrpc')) {
+      return { status: 400, body: { cancel: async () => {} } };
+    }
     return { status: 200, body: { cancel: async () => {} } };
   };
 
@@ -157,6 +160,9 @@ test('live status probe uses mocked fetch, caches results, and handles self app'
     assert.equal(d1.statuses['danmin-apps'].status, 'online');
     assert.equal(d1.statuses['spec-smart-viewer'].status, 'online');
     assert.equal(d1.statuses['pid-analyzer'].status, 'offline');
+    assert.equal(d1.statuses['spec-sync-worker'].status, 'daemon');
+    assert.equal(d1.statuses['tokidownloader'].status, 'daemon');
+    assert.equal(d1.statuses['aria2-pro-1019'].status, 'online');
 
     const callsAfterFirst = probeCalls;
     const r2 = await fetch(`${ctx.baseUrl}/api/status`, {
@@ -373,4 +379,41 @@ test('frontend HTML/JS has zero inline event handlers for strict CSP compliance'
   const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'static', 'app.js'), 'utf8');
   assert.equal(/\bon(click|change|input|submit|keydown|load)\s*=/i.test(html), false);
   assert.equal(/\bon(click|change|input|submit|keydown|load)\s*=/i.test(js), false);
+});
+
+test('PWA version consistency and 8-category active catalog integrity', () => {
+  const versionJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'apps.seed.json'), 'utf8'));
+
+  assert.match(html, new RegExp(`<meta name="app-version" content="${versionJson.version}">`));
+  assert.match(sw, new RegExp(`CACHE_VERSION = '${versionJson.version}'`));
+
+  const allowedCategories = new Set([
+    '엔지니어링',
+    '가족·생활',
+    '학습·법률',
+    '포털·정보·API',
+    '파일·미디어·다운로드',
+    '자동화·모니터링',
+    '네트워크·보안·프록시',
+    'NAS 관리·개발',
+  ]);
+  for (const app of seed) {
+    assert.ok(allowedCategories.has(app.category), `Unexpected category "${app.category}" on ${app.id}`);
+  }
+  const ids = new Set(seed.map((a) => a.id));
+  for (const activeId of [
+    'spec-sync-worker',
+    'drawing-sync-worker',
+    'aria2-pro-1019',
+    'bazarr-1019',
+    'flaresolverr-1019',
+    'homepage-sync-1019',
+    'mitmproxy-920',
+    'gluetun-920',
+  ]) {
+    assert.ok(ids.has(activeId), `Missing synced active container ${activeId}`);
+  }
 });

@@ -54,18 +54,47 @@
   }
 
   const CLIENT_VERSION =
-    document.querySelector('meta[name="app-version"]')?.getAttribute('content') || '1.1.0';
+    document.querySelector('meta[name="app-version"]')?.getAttribute('content') || '1.3.0';
 
   const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches;
+
+  const CATEGORY_PRIORITY = [
+    '엔지니어링',
+    '가족·생활',
+    '학습·법률',
+    '포털·정보·API',
+    '파일·미디어·다운로드',
+    '자동화·모니터링',
+    '네트워크·보안·프록시',
+    'NAS 관리·개발',
+    '기타',
+  ];
+
+  function sortCategoryNames(names) {
+    return [...names].sort((a, b) => {
+      const pa = CATEGORY_PRIORITY.indexOf(a);
+      const pb = CATEGORY_PRIORITY.indexOf(b);
+      if (pa !== -1 && pb !== -1) return pa - pb;
+      if (pa !== -1) return -1;
+      if (pb !== -1) return 1;
+      return a.localeCompare(b, 'ko');
+    });
+  }
+
+  function isCleanupCandidate(app) {
+    return Array.isArray(app?.tags) && app.tags.some((t) => String(t).includes('정리'));
+  }
 
   function getCategoryIcon(cat) {
     const c = String(cat || '').toLowerCase();
     if (c.includes('엔지니어링') || c.includes('시방') || c.includes('도면')) return '📐';
-    if (c.includes('학습') || c.includes('교육') || c.includes('맞춤법') || c.includes('공부') || c.includes('단어')) return '📚';
-    if (c.includes('업무') || c.includes('생산') || c.includes('보고') || c.includes('관리') || c.includes('차량')) return '💼';
-    if (c.includes('미디어') || c.includes('도구') || c.includes('스트리밍') || c.includes('영상') || c.includes('음악')) return '🎬';
-    if (c.includes('인프라') || c.includes('포털') || c.includes('시스템') || c.includes('도커') || c.includes('dns')) return '⚙️';
     if (c.includes('가족') || c.includes('생활') || c.includes('건강') || c.includes('케어')) return '🏡';
+    if (c.includes('학습') || c.includes('법률') || c.includes('교육') || c.includes('퀴즈')) return '📚';
+    if (c.includes('포털') || c.includes('정보') || c.includes('api')) return '🧭';
+    if (c.includes('파일') || c.includes('미디어') || c.includes('다운로드') || c.includes('스트리밍')) return '🎬';
+    if (c.includes('자동화') || c.includes('모니터링')) return '📊';
+    if (c.includes('네트워크') || c.includes('보안') || c.includes('프록시')) return '🔐';
+    if (c.includes('nas') || c.includes('개발') || c.includes('인프라') || c.includes('관리')) return '🐳';
     return '📂';
   }
 
@@ -474,6 +503,7 @@
           ${renderNasBadge(app.nas)}
           <span class="badge badge-cat">${escapeHtml(app.category)}</span>
           ${renderStatusBadge(app)}
+          ${isCleanupCandidate(app) ? '<span class="badge badge-cleanup" title="미사용 또는 장애로 정리 검토 대상">🧹 정리검토</span>' : ''}
         </div>
 
         <p class="card-desc">${escapeHtml(app.description || '')}</p>
@@ -559,7 +589,7 @@
       if (state.activeTab === 'DS920+') return app.nas === 'DS920+';
       return true;
     });
-    const cats = ['전체', ...new Set(relevant.map((a) => a.category).filter(Boolean))];
+    const cats = ['전체', ...sortCategoryNames(new Set(relevant.map((a) => a.category).filter(Boolean)))];
     if (!cats.includes(state.activeCategory)) state.activeCategory = '전체';
     wrap.innerHTML = cats
       .map(
@@ -611,15 +641,7 @@
         categoryMap.get(cat).push(app);
       }
 
-      const priorityOrder = ['엔지니어링', '학습·교육', '업무·생산성', '미디어·도구', '가족·생활', 'NAS 인프라', '기타'];
-      const sortedCategories = Array.from(categoryMap.keys()).sort((a, b) => {
-        const pa = priorityOrder.indexOf(a);
-        const pb = priorityOrder.indexOf(b);
-        if (pa !== -1 && pb !== -1) return pa - pb;
-        if (pa !== -1) return -1;
-        if (pb !== -1) return 1;
-        return a.localeCompare(b, 'ko');
-      });
+      const sortedCategories = sortCategoryNames(categoryMap.keys());
 
       container.innerHTML = sortedCategories
         .map((catName) => {
@@ -1106,16 +1128,6 @@
       e.currentTarget.dataset.active = String(state.onlyVercel);
       renderApps();
     });
-
-    const syncGroupNas = (checked) => {
-      state.groupByNas = checked;
-      localStorage.setItem('danmin_apps_group_nas', checked ? '1' : '0');
-      if ($('chkGroupByNas')) $('chkGroupByNas').checked = checked;
-      if ($('chkGroupByNasMobile')) $('chkGroupByNasMobile').checked = checked;
-      renderApps();
-    };
-    $('chkGroupByNas')?.addEventListener('change', (e) => syncGroupNas(e.target.checked));
-    $('chkGroupByNasMobile')?.addEventListener('change', (e) => syncGroupNas(e.target.checked));
 
     // Search Input (with mobile filter auto-fold on Enter)
     const searchInput = $('searchInput');
