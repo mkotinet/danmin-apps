@@ -309,6 +309,34 @@
     "order": 58
   },
   {
+    "id": "pyeongnae-school",
+    "name": "평내 스쿨 펄스 (초·중·고)",
+    "subtitle": "평내동 7개교 소식·스냅샷",
+    "description": "경기도 남양주시 평내동 초·중·고 7개교 공지사항·가정통신문·스냅샷 매일 00:00 KST 요약·아카이브 PWA",
+    "icon": "🏫",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "가족·생활",
+    "url": "https://school.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8094,
+    "healthPath": "/api/healthz",
+    "stackId": 90,
+    "github": "https://github.com/mkotinet/pyeongnae-school",
+    "kind": "web",
+    "tags": [
+      "평내동",
+      "학교소식",
+      "ego-browser",
+      "가정통신문",
+      "PWA"
+    ],
+    "featured": true,
+    "order": 59
+  },
+  {
     "id": "haru",
     "name": "하루맞춤 (Spelling)",
     "subtitle": "Daily Korean & Idiom Quiz",

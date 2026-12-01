@@ -42,7 +42,7 @@ test('healthz, version, PWA manifest/sw headers and OWASP security headers', asy
     assert.equal(ver.status, 200);
     assert.match(ver.headers.get('cache-control') || '', /no-store/);
     const verJson = await ver.json();
-    assert.equal(verJson.version, '1.3.3');
+    assert.equal(verJson.version, '1.3.4');
     assert.ok(Array.isArray(verJson.features) && verJson.features.length >= 3);
 
     for (const method of ['GET', 'HEAD']) {

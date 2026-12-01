@@ -54,7 +54,7 @@
   }
 
   const CLIENT_VERSION =
-    document.querySelector('meta[name="app-version"]')?.getAttribute('content') || '1.3.3';
+    document.querySelector('meta[name="app-version"]')?.getAttribute('content') || '1.3.4';
 
   const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches;
 

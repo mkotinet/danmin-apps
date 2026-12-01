@@ -1,25 +1,25 @@
 {
-  "version": "1.3.3",
-  "build": "20261201-01",
-  "released_at": "2026-12-01 17:20 KST",
+  "version": "1.3.4",
+  "build": "20261201-02",
+  "released_at": "2026-12-01 18:40 KST",
   "name": "단민 앱 포털 (Danmin Apps Hub)",
-  "title": "단민 앱 포털 v1.3.3 — 깃펄스 데일리 (gitpulse.danminlove.com) 공식 등록",
-  "releaseNotes": "DS1019+/DS920+ 성향 맞춤 GitHub 인기 앱 스냅샷 브리핑 PWA '깃펄스 데일리'(https://gitpulse.danminlove.com, Stack #89, 포트 8093)를 포털 카탈로그(총 43종) 및 실시간 헬스체크에 반영했습니다.",
+  "title": "단민 앱 포털 v1.3.4 — 평내 스쿨 펄스 (school.danminlove.com) 공식 등록",
+  "releaseNotes": "경기도 남양주시 평내동 초·중·고 7개교(평내초·장내초·백봉초·신촌초·평내중·장내중·평내고) 최근 소식 스냅샷·요약·아카이브 PWA '평내 스쿨 펄스'(https://school.danminlove.com, Stack #90, 포트 8094)를 포털 카탈로그(총 44종)에 반영했습니다.",
   "features": [
     {
-      "icon": "📡",
-      "title": "깃펄스 데일리 신규 등록 (gitpulse.danminlove.com)",
-      "desc": "Mac ego-browser 실사 스냅샷 + DS1019+ 초경량 API 폴백으로 매일 00:00 KST 맞춤 GitHub 앱을 정리·브리핑하는 하이브리드 PWA를 등록했습니다."
+      "icon": "🏫",
+      "title": "평내 스쿨 펄스 신규 등록 (school.danminlove.com)",
+      "desc": "남양주시 평내동 7개교 공지사항·가정통신문을 ego-browser 스냅샷과 함께 매일 00:00 KST 요약·보관하는 PWA를 가족·생활 카테고리에 연동했습니다."
     },
     {
       "icon": "✅",
-      "title": "전 활성 서비스 장애 0건 유지 (총 43종)",
-      "desc": "신규 등록된 GitPulse Daily(/api/healthz)를 포함한 포털 전체 활성 웹/API 37종 온라인 실시간 헬스 프로브 정상 동작을 검증했습니다."
+      "title": "전 활성 서비스 장애 0건 유지 (총 44종)",
+      "desc": "신규 등록된 평내 스쿨 펄스(/api/healthz)를 포함한 포털 전체 활성 웹/API 실시간 헬스 프로브 정상 동작을 검증했습니다."
     },
     {
       "icon": "🔐",
-      "title": "NPM 프록시 호스트 39개 공인 SSL 연동 완료",
-      "desc": "gitpulse.danminlove.com(Cert #20, Host #54) 공식 Let's Encrypt TLSv1.3 / HTTP/2 라우팅이 단민 앱 포털과 완벽히 동기화되었습니다."
+      "title": "NPM 프록시 호스트 40개 공인 SSL 연동 완료",
+      "desc": "school.danminlove.com(Cert #21, Host #55) 공식 Let's Encrypt TLSv1.3 / HTTP/2 라우팅이 단민 앱 포털과 동기화되었습니다."
     }
   ]
 }
