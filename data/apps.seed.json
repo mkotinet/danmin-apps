@@ -750,6 +750,35 @@
     "order": 260
   },
   {
+    "id": "hermes-agent",
+    "name": "헤르메스 AI 에이전트",
+    "subtitle": "Hermes Agent",
+    "description": "DS1019+ 상시 가동 자기 학습형 AI 에이전트 (Webapp·메신저 게이트웨이·MCP·Cron 자동화)",
+    "icon": "🤖",
+    "nas": "DS1019+",
+    "group": "infra",
+    "category": "자동화·모니터링",
+    "url": "https://hermes.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 9120,
+    "healthPath": "/api/health",
+    "stackId": 92,
+    "github": "https://github.com/mkotinet/hermes-nas",
+    "kind": "web",
+    "tags": [
+      "AI",
+      "Agent",
+      "MCP",
+      "Cron",
+      "Telegram",
+      "Docker"
+    ],
+    "featured": true,
+    "order": 305
+  },
+  {
     "id": "n8n-920",
     "name": "n8n 워크플로우",
     "subtitle": "자동화 파이프라인 엔진",

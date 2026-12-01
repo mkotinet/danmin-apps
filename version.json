@@ -1,25 +1,25 @@
 {
-  "version": "1.3.5",
-  "build": "20261201-03",
-  "released_at": "2026-12-01 18:54 KST",
+  "version": "1.3.6",
+  "build": "20261202-01",
+  "released_at": "2026-12-02 07:01 KST",
   "name": "단민 앱 포털 (Danmin Apps Hub)",
-  "title": "단민 앱 포털 v1.3.5 — 평내 스쿨 펄스 삭제 및 카탈로그 동기화",
-  "releaseNotes": "사용자 요청에 따라 DS1019+ '평내 스쿨 펄스'(school.danminlove.com, Stack #90)를 삭제하고 포털 카탈로그(총 43종)를 동기화했습니다.",
+  "title": "단민 앱 포털 v1.3.6 — 헤르메스 AI 에이전트 공식 등록",
+  "releaseNotes": "DS1019+에 신규 구축된 '헤르메스 AI 에이전트'(hermes.danminlove.com, Stack #92)를 포털 카탈로그(총 44종)에 등록·동기화했습니다.",
   "features": [
     {
-      "icon": "🧹",
-      "title": "평내 스쿨 펄스 카드 및 스택 정리 완료",
-      "desc": "DS1019+ Portainer Stack #90, NPM 프록시 호스트 및 단민 앱 포털 카드를 깔끔하게 제거했습니다."
+      "icon": "🤖",
+      "title": "헤르메스 AI 에이전트 공식 연동",
+      "desc": "DS1019+ Portainer Stack #92(Webapp 9120, Dashboard 9119, OpenAI API 8642) 및 Let's Encrypt 공인 SSL 도메인이 포털에 등록되었습니다."
     },
     {
       "icon": "✅",
-      "title": "전 활성 서비스 장애 0건 유지 (총 43종)",
-      "desc": "gitpulse.danminlove.com을 포함한 포털 전체 활성 서비스가 정상 온라인 상태를 유지합니다."
+      "title": "실시간 LAN 헬스체크 온라인 확인",
+      "desc": "192.168.0.44:9120/api/health 프로브를 통해 온라인(HTTP 200) 상태를 실시간 모니터링합니다."
     },
     {
       "icon": "🔄",
-      "title": "시드 및 라이브 포털 카탈로그 양방향 동기화",
-      "desc": "GitHub 시드 파일과 라이브 컨테이너 DB가 동일하게 동기화되었습니다."
+      "title": "시드 및 라이브 카탈로그 양방향 동기화",
+      "desc": "GitHub apps.seed.json과 라이브 컨테이너 DB(/app/data/apps.json)를 동일하게 동기화했습니다."
     }
   ]
 }
