@@ -423,6 +423,34 @@
     "order": 85
   },
   {
+    "id": "gitpulse-daily",
+    "name": "깃펄스 데일리 (GitPulse)",
+    "subtitle": "GitHub 성향 스냅샷 브리핑",
+    "description": "DS1019+/DS920+ 성향 + Gemini 추천 GitHub 인기 앱을 매일 00:00 KST 스냅샷으로 브리핑하는 하이브리드 PWA",
+    "icon": "📡",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "포털·정보·API",
+    "url": "https://gitpulse.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8093,
+    "healthPath": "/api/healthz",
+    "stackId": 89,
+    "github": "https://github.com/mkotinet/gitpulse-daily",
+    "kind": "web",
+    "tags": [
+      "GitHub",
+      "스냅샷",
+      "ego-browser",
+      "Gemini",
+      "PWA"
+    ],
+    "featured": true,
+    "order": 87
+  },
+  {
     "id": "automation-dashboard",
     "name": "업무 자동화 대시보드",
     "subtitle": "Min Kim Workspace",

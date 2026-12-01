@@ -1,25 +1,25 @@
 {
-  "version": "1.3.2",
-  "build": "20261129-03",
-  "released_at": "2026-11-29 22:06 KST",
+  "version": "1.3.3",
+  "build": "20261201-01",
+  "released_at": "2026-12-01 17:20 KST",
   "name": "단민 앱 포털 (Danmin Apps Hub)",
-  "title": "단민 앱 포털 v1.3.2 — NSM 랜섬웨어 복구 허브 (recover.danminlove.com) 공식 등록",
-  "releaseNotes": "DS1019+ NAS 및 Google Drive(plex001) 통합 NSM 랜섬웨어 자동 복구 웹앱 'NSM 랜섬웨어 복구 허브'(https://recover.danminlove.com, Stack #54, 포트 8099)를 포털 카탈로그(총 42종) 및 실시간 헬스체크에 반영했습니다.",
+  "title": "단민 앱 포털 v1.3.3 — 깃펄스 데일리 (gitpulse.danminlove.com) 공식 등록",
+  "releaseNotes": "DS1019+/DS920+ 성향 맞춤 GitHub 인기 앱 스냅샷 브리핑 PWA '깃펄스 데일리'(https://gitpulse.danminlove.com, Stack #89, 포트 8093)를 포털 카탈로그(총 43종) 및 실시간 헬스체크에 반영했습니다.",
   "features": [
     {
-      "icon": "🔓",
-      "title": "NSM 랜섬웨어 복구 허브 신규 등록 (recover.danminlove.com)",
-      "desc": "제미나이 카본 5대 복구 엔진 기반 NAS·Google Drive 자동 스캔/복구/검증/원본 승격 대시보드를 네트워크·보안·프록시 카테고리 및 직접 개발 앱에 연동했습니다."
+      "icon": "📡",
+      "title": "깃펄스 데일리 신규 등록 (gitpulse.danminlove.com)",
+      "desc": "Mac ego-browser 실사 스냅샷 + DS1019+ 초경량 API 폴백으로 매일 00:00 KST 맞춤 GitHub 앱을 정리·브리핑하는 하이브리드 PWA를 등록했습니다."
     },
     {
       "icon": "✅",
-      "title": "전 활성 서비스 장애 0건 유지 (총 42종)",
-      "desc": "신규 등록된 NSM Recovery Hub(/api/healthz)를 포함한 포털 전체 활성 웹/API 36종 온라인 실시간 헬스 프로브 정상 동작을 검증했습니다."
+      "title": "전 활성 서비스 장애 0건 유지 (총 43종)",
+      "desc": "신규 등록된 GitPulse Daily(/api/healthz)를 포함한 포털 전체 활성 웹/API 37종 온라인 실시간 헬스 프로브 정상 동작을 검증했습니다."
     },
     {
       "icon": "🔐",
-      "title": "NPM 프록시 호스트 38개 공인 SSL 연동 완료",
-      "desc": "recover.danminlove.com(Cert #19, Host #53) 공식 Let's Encrypt TLSv1.3 / HTTP/2 라우팅이 단민 앱 포털과 완벽히 동기화되었습니다."
+      "title": "NPM 프록시 호스트 39개 공인 SSL 연동 완료",
+      "desc": "gitpulse.danminlove.com(Cert #20, Host #54) 공식 Let's Encrypt TLSv1.3 / HTTP/2 라우팅이 단민 앱 포털과 완벽히 동기화되었습니다."
     }
   ]
 }
