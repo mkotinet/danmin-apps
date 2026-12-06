@@ -1224,5 +1224,35 @@
     ],
     "featured": true,
     "order": 145
+  },
+  {
+    "id": "danmin-aisoc",
+    "name": "단민 AI 보안관제실",
+    "subtitle": "Danmin AiSOC (Rust+Python)",
+    "description": "DS1019+·DS920+ DSM 보안 로그·NPM 공격 탐지, 무료 AI 위협 브리핑, 조사 원장, 텔레그램 승인 원클릭 양대 NAS+NPM 차단 관제실",
+    "icon": "🛡️",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "네트워크·보안·프록시",
+    "url": "https://soc.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8088,
+    "healthPath": "/healthz",
+    "stackId": 110,
+    "github": "https://github.com/mkotinet/danmin-aisoc",
+    "kind": "web",
+    "tags": [
+      "AiSOC",
+      "보안관제",
+      "DSM",
+      "NPM",
+      "Rust",
+      "PWA",
+      "텔레그램"
+    ],
+    "featured": true,
+    "order": 205
   }
 ]
