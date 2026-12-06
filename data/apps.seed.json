@@ -1195,5 +1195,34 @@
     ],
     "featured": false,
     "order": 560
+  },
+  {
+    "id": "epub-studio",
+    "name": "단민 EPUB 스튜디오",
+    "subtitle": "EPUB Studio (Rust+Python)",
+    "description": "대용량 웹소설 .txt/.zip(최대 200MB) 표지 포함 EPUB3 자동 변환·DS1019+ 서재 배치·_inbox 감시 PWA",
+    "icon": "📚",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "파일·미디어·다운로드",
+    "url": "https://epub.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8094,
+    "healthPath": "/healthz",
+    "stackId": 106,
+    "github": "https://github.com/mkotinet/epub-studio-rs",
+    "kind": "web",
+    "tags": [
+      "EPUB",
+      "웹소설",
+      "Rust",
+      "PWA",
+      "자동화",
+      "텔레그램"
+    ],
+    "featured": true,
+    "order": 145
   }
 ]
