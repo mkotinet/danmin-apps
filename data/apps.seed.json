@@ -620,7 +620,7 @@
     "id": "metube-1019",
     "name": "MeTube",
     "subtitle": "유튜브·영상 다운로더",
-    "description": "yt-dlp 기반 유튜브 및 동영상 웹 다운로드 유틸리티",
+    "description": "yt-dlp 네이티브 기반 유튜브·SNS 영상/MP3 다운로더 (@tokidown_bot 자동 연동 · /metube)",
     "icon": "🎬",
     "nas": "DS1019+",
     "group": "infra",
@@ -631,12 +631,14 @@
     "internalHost": "192.168.0.44",
     "internalPort": 8085,
     "healthPath": "/",
-    "stackId": null,
+    "stackId": 111,
     "github": "",
     "kind": "web",
     "tags": [
       "YouTube",
-      "다운로드"
+      "다운로드",
+      "yt-dlp",
+      "텔레그램"
     ],
     "featured": false,
     "order": 230
@@ -672,7 +674,7 @@
     "id": "ariang-1019",
     "name": "AriaNg",
     "subtitle": "Aria2 다운로드 웹 콘솔",
-    "description": "고속 멀티스레드 HTTP/마그넷 다운로드 관리 웹 인터페이스",
+    "description": "고속 64분할 HTTP/마그넷 다운로드 관리 웹 콘솔 (HTTPS/WSS /jsonrpc 프록시 · @tokidown_bot /aria)",
     "icon": "⬇️",
     "nas": "DS1019+",
     "group": "infra",
@@ -690,7 +692,9 @@
     "kind": "web",
     "tags": [
       "Aria2",
-      "다운로드"
+      "다운로드",
+      "웹콘솔",
+      "텔레그램"
     ],
     "featured": false,
     "order": 250
@@ -699,15 +703,16 @@
     "id": "aria2-pro-1019",
     "name": "Aria2 Pro (RPC 엔진)",
     "subtitle": "Aria2 JSON-RPC Daemon",
-    "description": "AriaNg 웹 콘솔과 연동되는 백엔드 고속 다운로드 RPC 엔진 (BT 트래커 자동 갱신)",
+    "description": "AriaNg·@tokidown_bot(/aria · .torrent) 연동 64분할 백엔드 고속 다운로드 RPC 엔진 (BT 트래커 자동 갱신)",
     "icon": "⚡",
     "nas": "DS1019+",
     "group": "infra",
     "category": "파일·미디어·다운로드",
-    "url": "http://192.168.0.44:6800/jsonrpc",
+    "url": "https://ariang.danminlove.com/jsonrpc",
     "vercelUrl": "",
     "altUrls": [
-      "https://ariang.danminlove.com"
+      "https://ariang.danminlove.com",
+      "http://192.168.0.44:6800/jsonrpc"
     ],
     "internalHost": "192.168.0.44",
     "internalPort": 6800,
@@ -718,7 +723,8 @@
     "tags": [
       "Aria2",
       "RPC",
-      "다운로드"
+      "다운로드",
+      "텔레그램"
     ],
     "featured": false,
     "order": 255
@@ -1254,5 +1260,34 @@
     ],
     "featured": true,
     "order": 205
+  },
+  {
+    "id": "notion-search-rs",
+    "name": "노션 제로토큰 검색·클리퍼",
+    "subtitle": "Notion Search & Clipper (Rust)",
+    "description": "DS920+ 내부망 전용 Rust+SQLite FTS5 제로토큰 노션 통합 검색(/n) · 웹 스냅샷/파일 클리퍼(/ns) 데몬 (@tokidown_bot 연동)",
+    "icon": "🔎",
+    "nas": "DS920+",
+    "group": "custom",
+    "category": "자동화·모니터링",
+    "url": "https://n8n.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "",
+    "internalPort": null,
+    "healthPath": "/healthz",
+    "stackId": 71,
+    "github": "https://github.com/mkotinet/notion-search-rs",
+    "kind": "daemon",
+    "tags": [
+      "Notion",
+      "검색",
+      "클리퍼",
+      "Rust",
+      "SQLite",
+      "텔레그램"
+    ],
+    "featured": true,
+    "order": 308
   }
 ]
