@@ -647,7 +647,7 @@
     "id": "qbittorrent-1019",
     "name": "qBittorrent",
     "subtitle": "토렌트 웹 클라이언트",
-    "description": "DS1019+ 토렌트 다운로드 및 시딩 관리 웹 UI",
+    "description": "DS1019+ 토렌트·마그넷 전담 클라이언트 (@tokidown_bot 마그넷·.torrent 자동 연동 · /qbit)",
     "icon": "🌊",
     "nas": "DS1019+",
     "group": "infra",
@@ -665,7 +665,9 @@
     "kind": "web",
     "tags": [
       "토렌트",
-      "다운로드"
+      "다운로드",
+      "qBittorrent",
+      "텔레그램"
     ],
     "featured": false,
     "order": 240
