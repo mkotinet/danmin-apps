@@ -1291,5 +1291,37 @@
     ],
     "featured": true,
     "order": 308
+  },
+  {
+    "id": "danmin-ai-hub",
+    "name": "단민 AI 비서 허브",
+    "subtitle": "Danmin AI Hub (Muse MCP · Pickle Lite · Telegram L2)",
+    "description": "Meta Muse(MCP 3+1/OpenAPI)와 Pickle(초경량 <2KB /lite)을 듀얼 NAS 48개 앱과 연결하고 모든 실행을 @danmin_ai_hub_bot L2 승인으로 통제하는 Rust+Python 경량 게이트웨이",
+    "icon": "🧠",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "자동화·모니터링",
+    "url": "https://aihub.danminlove.com/lite",
+    "vercelUrl": "",
+    "altUrls": [
+      "https://aihub.danminlove.com/openapi.json"
+    ],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8100,
+    "healthPath": "/healthz",
+    "stackId": 118,
+    "github": "https://github.com/mkotinet/danmin-ai-hub",
+    "kind": "web",
+    "tags": [
+      "AI비서",
+      "Muse",
+      "Pickle",
+      "MCP",
+      "Telegram",
+      "L2승인",
+      "Rust"
+    ],
+    "featured": true,
+    "order": 62
   }
 ]
