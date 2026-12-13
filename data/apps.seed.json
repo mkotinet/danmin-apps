@@ -1323,5 +1323,35 @@
     ],
     "featured": true,
     "order": 62
+  },
+  {
+    "id": "nas-storage-diet",
+    "name": "NAS 스토리지 다이어트",
+    "subtitle": "DS1019+ Storage Audit · Btrfs Quarantine · L2+Confirm",
+    "description": "DS1019+ Volume1(Btrfs HDD) 저부하 3단계 BLAKE3 중복·대용량·캐시 감사, 공유폴더별 원자적 30일 격리, Volume2 SSD 70/80% 가드 및 @danmin_ai_hub_bot 텔레그램 L2+Confirm 영구삭제를 통합 관리하는 Rust+Python 안전 정리 대시보드",
+    "icon": "🧹",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "자동화·모니터링",
+    "url": "https://storage.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8101,
+    "healthPath": "/healthz",
+    "stackId": 119,
+    "github": "https://github.com/mkotinet/nas-storage-diet",
+    "kind": "web",
+    "tags": [
+      "스토리지",
+      "용량정리",
+      "Btrfs",
+      "격리함",
+      "L2승인",
+      "Rust",
+      "DS1019+"
+    ],
+    "featured": true,
+    "order": 63
   }
 ]
