@@ -59,19 +59,21 @@
   {
     "id": "weekreport",
     "name": "주간 시공현황 보고",
-    "subtitle": "NRD-K2 WeekReport",
-    "description": "NRD-K2 설비제어 시공현황 주간보고·일일공사일보·실적/플랜 S-Curve 관리 시스템",
+    "subtitle": "NRD-K2 WeekReport (HA)",
+    "description": "NRD-K2 설비제어 시공현황 주간보고·일일공사일보·실적/플랜 S-Curve 관리 시스템 (DS920+ Primary ↔ DS1019+ 자동 페일오버 HA)",
     "icon": "📊",
-    "nas": "DS1019+",
+    "nas": "DS920+",
     "group": "custom",
     "category": "엔지니어링",
     "url": "https://weekreport.danminlove.com",
     "vercelUrl": "https://weekreport-nrdk2ic.vercel.app",
-    "altUrls": [],
-    "internalHost": "192.168.0.44",
+    "altUrls": [
+      "http://192.168.0.44:3080"
+    ],
+    "internalHost": "192.168.0.96",
     "internalPort": 3080,
-    "healthPath": "/api/init",
-    "stackId": 121,
+    "healthPath": "/api/health/ha",
+    "stackId": 10,
     "github": "https://github.com/mkotinet/weekreport",
     "kind": "web",
     "tags": [
@@ -79,7 +81,8 @@
       "주간보고",
       "공정",
       "엑셀",
-      "Vercel"
+      "Vercel",
+      "HA이중화"
     ],
     "featured": true,
     "order": 30
