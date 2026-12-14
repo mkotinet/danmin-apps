@@ -1356,5 +1356,69 @@
     ],
     "featured": true,
     "order": 63
+  },
+  {
+    "id": "danmin-nas-vault-1019",
+    "name": "단민 NAS 백업 볼트 (1019+)",
+    "subtitle": "Danmin NAS Vault — DS1019+ (Restic · L2)",
+    "description": "DS1019+ Docker 앱·DB·NPM·Portainer(Tier 1) 및 핵심 문서(Tier 2, 01:00~06:30 KST 새벽 컷오프) Google 공유드라이브 랜섬웨어 내성 백업·복원 콘솔 (암호화 볼트 · 텔레그램 L2 승인)",
+    "icon": "🗄️",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "네트워크·보안·프록시",
+    "url": "https://backup.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [
+      "http://192.168.0.44:8102"
+    ],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8102,
+    "healthPath": "/healthz",
+    "stackId": 124,
+    "github": "https://github.com/mkotinet/danmin-nas-vault",
+    "kind": "web",
+    "tags": [
+      "백업",
+      "Restic",
+      "랜섬웨어방어",
+      "L2승인",
+      "Rust",
+      "PWA",
+      "DS1019+"
+    ],
+    "featured": true,
+    "order": 206
+  },
+  {
+    "id": "danmin-nas-vault-920",
+    "name": "단민 NAS 백업 볼트 (920+)",
+    "subtitle": "Danmin NAS Vault — DS920+ (Active-Active DR)",
+    "description": "DS920+ 100% 전체 앱·DB·공유폴더 일일 백업(04:00 KST) 및 DS1019+ 장애 시 교차 복구 스테이징 콘솔 (LAN 비상접속 :8102 · 암호화 볼트 · 텔레그램 L2 승인)",
+    "icon": "🛟",
+    "nas": "DS920+",
+    "group": "custom",
+    "category": "네트워크·보안·프록시",
+    "url": "https://backup920.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [
+      "http://192.168.0.96:8102"
+    ],
+    "internalHost": "192.168.0.96",
+    "internalPort": 8102,
+    "healthPath": "/healthz",
+    "stackId": 12,
+    "github": "https://github.com/mkotinet/danmin-nas-vault",
+    "kind": "web",
+    "tags": [
+      "백업",
+      "Restic",
+      "교차복구",
+      "L2승인",
+      "Rust",
+      "PWA",
+      "DS920+"
+    ],
+    "featured": true,
+    "order": 207
   }
 ]
