@@ -57,6 +57,41 @@
     "order": 20
   },
   {
+    "id": "cad-3d-studio",
+    "name": "CAD 3D 스튜디오",
+    "subtitle": "CAD 3D Studio (DWG/DXF/PDF)",
+    "description": "DWG·DXF·PDF 도면을 즉시 인터랙티브 3D 모델로 변환하고 JPG·PNG·PDF 리포트·GIF·MP4·STL로 출력하는 통합 스튜디오 (DS920+ Rust + LibreDWG 0.15 · BLOCKS/INSERT 전개 · apps.danminlove.com SSO 연동)",
+    "icon": "🧊",
+    "nas": "DS920+",
+    "group": "custom",
+    "category": "엔지니어링",
+    "url": "https://cad.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [
+      "http://192.168.0.96:3097"
+    ],
+    "internalHost": "192.168.0.96",
+    "internalPort": 3097,
+    "healthPath": "/api/healthz",
+    "stackId": 13,
+    "github": "https://github.com/mkotinet/Antigravity_CAD_Simulation",
+    "kind": "web",
+    "tags": [
+      "CAD",
+      "DWG",
+      "DXF",
+      "PDF",
+      "3D",
+      "LibreDWG",
+      "Rust",
+      "SSO",
+      "PWA",
+      "DS920+"
+    ],
+    "featured": true,
+    "order": 25
+  },
+  {
     "id": "weekreport",
     "name": "주간 시공현황 보고",
     "subtitle": "NRD-K2 WeekReport (HA)",

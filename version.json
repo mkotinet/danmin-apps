@@ -1,25 +1,25 @@
 {
-  "version": "1.3.9",
-  "build": "20261214-01",
-  "released_at": "2026-12-14 21:30 KST",
+  "version": "1.3.10",
+  "build": "20261219-01",
+  "released_at": "2026-12-19 09:07 KST",
   "name": "단민 앱 포털 (Danmin Apps Hub)",
-  "title": "단민 앱 포털 v1.3.9 — 단민 NAS 백업 볼트(DS1019+·DS920+) 이중화 공식 등록",
-  "releaseNotes": "DS1019+(backup.danminlove.com, Stack #124) 및 DS920+(backup920.danminlove.com, Stack #12)에 Active-Active로 배포된 랜섬웨어 내성 Restic 백업·복원 콘솔 2종을 포털 카탈로그(총 51종)에 등록·동기화했습니다.",
+  "title": "단민 앱 포털 v1.3.10 — CAD 3D 스튜디오(DS920+ · cad.danminlove.com) 공식 등록",
+  "releaseNotes": "DS920+(cad.danminlove.com, :3097, Stack #13, Let's Encrypt Cert #30 / Host #64)에 통합 배포된 CAD 3D 스튜디오(Rust + LibreDWG 0.15 · DXF BLOCKS/INSERT 전개 · SSO 연동)를 포털 카탈로그(총 52종)에 등록·동기화했습니다.",
   "features": [
     {
-      "icon": "🗄️",
-      "title": "단민 NAS 백업 볼트 (1019+) 등록",
-      "desc": "DS1019+ Tier 1(앱·DB·NPM·Portainer) + Tier 2(핵심 문서, 01:00~06:30 KST 새벽 컷오프) Restic 증분 백업 및 암호화 복구키 볼트 콘솔(Cert #27 / Host #61)을 등록했습니다."
+      "icon": "🧊",
+      "title": "CAD 3D 스튜디오 공식 등록",
+      "desc": "DWG·DXF·PDF 도면을 브라우저에서 바로 3D 모델로 변환하고 JPG/PNG/PDF/GIF/MP4/STL로 출력하는 통합 스튜디오(cad.danminlove.com)를 엔지니어링 카테고리에 추가했습니다."
     },
     {
-      "icon": "🛟",
-      "title": "단민 NAS 백업 볼트 (920+) Active-Active 등록",
-      "desc": "DS920+ 100% 전체 백업 및 DS1019+ 장애 시 교차 복구 스테이징 콘솔(Cert #28 / Host #62, LAN 비상접속 192.168.0.96:8102)을 등록했습니다."
+      "icon": "🔐",
+      "title": "apps.danminlove.com SSO 통합 로그인",
+      "desc": "최고관리자(mvkotinet/단민러브) 및 기존 포털 계정이 비밀번호 하드코딩 없이 실시간 SSO 위임으로 연동되며, 미인증 DWG 변환 요청은 본문 수신 전 401로 차단됩니다."
     },
     {
-      "icon": "✅",
-      "title": "전수 51종 헬스체크 장애 0건 확인",
-      "desc": "양대 NAS 백업 볼트 모두 LAN /healthz 온라인(HTTP 200) 및 유휴 메모리 ~18 MB 경량 구동을 확인했습니다."
+      "icon": "⚡",
+      "title": "저부하 Rust + LibreDWG 0.15 (tmpfs)",
+      "desc": "DS920+ tmpfs /tmp 스트리밍 변환과 DXF BLOCKS/INSERT 재귀 전개(2F DWG 50,767 선분)로 별도 설치 없이 PC/모바일에서 즉시 3D 검토가 가능합니다."
     }
   ]
 }
