@@ -38,7 +38,7 @@
     "group": "custom",
     "category": "엔지니어링",
     "url": "https://drawing.danminlove.com",
-    "vercelUrl": "",
+    "vercelUrl": "https://drawing-nrdk2.vercel.app",
     "altUrls": [],
     "internalHost": "192.168.0.96",
     "internalPort": 3095,
@@ -51,7 +51,8 @@
       "도면",
       "P&ID",
       "WebP",
-      "PWA"
+      "PWA",
+      "Vercel"
     ],
     "featured": true,
     "order": 20
