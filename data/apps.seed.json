@@ -66,7 +66,7 @@
     "group": "custom",
     "category": "엔지니어링",
     "url": "https://cad.danminlove.com",
-    "vercelUrl": "",
+    "vercelUrl": "https://cad-nrdk2.vercel.app",
     "altUrls": [
       "http://192.168.0.96:3097"
     ],
