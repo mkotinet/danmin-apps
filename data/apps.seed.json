@@ -1456,5 +1456,34 @@
     ],
     "featured": true,
     "order": 207
+  },
+  {
+    "id": "danmin-a2ui",
+    "name": "단민 A2UI 허브",
+    "subtitle": "A2UI v1.0 NAS 대화형 통합 제어 허브",
+    "description": "A2UI v1.0 표준 프로토콜(Rust Axum + Python 3.12) 기반 DS1019+/DS920+ 실시간 제어 · L2 승인 게이트 · TokiDownloader · AI 허브",
+    "icon": "🧩",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "자동화·모니터링",
+    "url": "https://a2ui.danminlove.com",
+    "vercelUrl": "https://a2ui-danminlove.vercel.app",
+    "altUrls": [],
+    "internalHost": "192.168.0.44",
+    "internalPort": 8105,
+    "healthPath": "/healthz",
+    "stackId": 135,
+    "github": "https://github.com/mkotinet/danmin-a2ui",
+    "kind": "web",
+    "tags": [
+      "A2UI",
+      "Rust",
+      "Python",
+      "NAS",
+      "AI",
+      "Vercel"
+    ],
+    "featured": true,
+    "order": 15
   }
 ]
