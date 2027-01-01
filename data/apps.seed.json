@@ -1496,7 +1496,7 @@
     "group": "custom",
     "category": "엔지니어링",
     "url": "https://mephub.danminlove.com",
-    "vercelUrl": "",
+    "vercelUrl": "https://mephub-nrdk2.vercel.app",
     "altUrls": [
       "http://192.168.0.44:3090"
     ],
@@ -1514,7 +1514,8 @@
       "Rust",
       "Python",
       "PWA",
-      "DS1019+"
+      "DS1019+",
+      "Vercel"
     ],
     "featured": true,
     "order": 17
