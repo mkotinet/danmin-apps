@@ -1485,5 +1485,38 @@
     ],
     "featured": true,
     "order": 15
+  },
+  {
+    "id": "mep-interface-hub",
+    "name": "MEP 간섭 검토 허브",
+    "subtitle": "MEP Interface Hub (NAS_META_ONLY)",
+    "description": "Navisworks NWD Zero-Upload 기반 MEP 공종 간 주간 간섭 검토 회의·이슈·이격 판정·XLSX 회의록·양방향 메타 동기화 PWA (Rust + Python)",
+    "icon": "🏗️",
+    "nas": "DS1019+",
+    "group": "custom",
+    "category": "엔지니어링",
+    "url": "https://mephub.danminlove.com",
+    "vercelUrl": "",
+    "altUrls": [
+      "http://192.168.0.44:3090"
+    ],
+    "internalHost": "192.168.0.44",
+    "internalPort": 3090,
+    "healthPath": "/api/v1/health",
+    "stackId": 149,
+    "github": "https://github.com/mkotinet/mep-interface-hub",
+    "kind": "web",
+    "tags": [
+      "MEP",
+      "Navisworks",
+      "NWD",
+      "간섭검토",
+      "Rust",
+      "Python",
+      "PWA",
+      "DS1019+"
+    ],
+    "featured": true,
+    "order": 17
   }
 ]
